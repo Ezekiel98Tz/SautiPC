@@ -1,0 +1,6 @@
+# SautiPC runtime foundation dependencies (Python 3.12).
+# Phase-specific packages from the approved stack (Faster-Whisper/Whisper,
+# sounddevice, scikit-learn, pywinauto, pandas, Matplotlib) are intentionally
+# not installed during foundation setup. Add and pin them in the phase that
+# introduces them.
+PySide6==6.12.1

@@ -1,0 +1,3 @@
+# Development and test dependencies for SautiPC.
+-r requirements.txt
+pytest==9.2.0

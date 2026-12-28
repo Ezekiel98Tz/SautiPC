@@ -13,6 +13,7 @@ Significant decisions include (but are not limited to): architecture boundaries,
 | [0003](0003-sqlite-connection-and-migrations.md) | SQLite connection foundation and versioned migrations | Accepted | 2026-12-28 |
 | [0004](0004-pyside6-shell-and-startup-verification.md) | PySide6 shell, startup verification and foundation tooling | Accepted | 2026-12-28 |
 | [0005](0005-repository-hygiene-and-branching.md) | Repository hygiene, default branch and `.idea/` handling | Accepted | 2026-12-28 |
+| [0006](0006-github-collaboration-workflow.md) | GitHub collaboration workflow and protected `main` | Accepted | 2026-12-28 |
 
 ## When to write an ADR
 

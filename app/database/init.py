@@ -51,12 +51,16 @@ def initialize_database(database: Database | str | Path) -> int:
 
     db = _as_database(database)
     with db.session() as connection:
+        # The tracking table is created with IF NOT EXISTS so initialisation is
+        # safe to run on every application startup.
         connection.execute(_SCHEMA_MIGRATIONS_SQL)
         applied_versions = {
             int(row["version"])
             for row in connection.execute("SELECT version FROM schema_migrations").fetchall()
         }
 
+        # Sort explicitly so a newly added migration always builds on the
+        # previous schema version, regardless of declaration order in the file.
         for migration in sorted(MIGRATIONS, key=lambda item: item.version):
             if migration.version in applied_versions:
                 continue

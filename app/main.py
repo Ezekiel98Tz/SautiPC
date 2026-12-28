@@ -19,11 +19,13 @@ from app.core.logging import configure_logging
 from app.database.init import initialize_database
 from app.gui.main_window import MainWindow
 
+# Long enough for the window to appear and process an event-loop turn, but
+# short enough that automated startup checks finish quickly.
 SMOKE_TEST_CLOSE_DELAY_MS = 350
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Build the command-line parser for the application entry point."""
+    """Build and return the command-line parser for the application entry point."""
 
     parser = argparse.ArgumentParser(
         prog="sautipc",
@@ -38,16 +40,31 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Start SautiPC and return the process exit code."""
+    """Start SautiPC and return the process exit code.
+
+    Args:
+        argv: Optional command-line arguments excluding the program name. When
+            ``None``, ``argparse`` reads them from ``sys.argv``.
+
+    Returns:
+        ``0`` for a normal window close or successful smoke test, ``1`` when
+        directories/logging/database initialisation fails, and ``2`` when
+        configuration is invalid. Returning codes instead of raising keeps the
+        failure understandable to both users and subprocess tests.
+    """
 
     args = build_parser().parse_args(argv)
 
+    # Validate configuration before touching the filesystem or configuring
+    # logging, because an invalid log level means no usable logger exists yet.
     try:
         config = load_config()
     except ConfigurationError as exc:
         print(f"SautiPC configuration error: {exc}", file=sys.stderr)
         return 2
 
+    # Initialise non-GUI services before creating widgets so a startup failure
+    # never leaves a half-built window on screen.
     try:
         config.ensure_directories()
         logger = configure_logging(config)
@@ -64,6 +81,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         schema_version,
     )
 
+    # Reuse an existing QApplication when available (useful for in-process
+    # tests); otherwise create one. Qt receives only the executable name because
+    # argparse has already handled SautiPC's own flags (such as --smoke-test).
     app = QApplication.instance()
     if app is None:
         app = QApplication(sys.argv[:1])
@@ -78,6 +98,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.smoke_test:
         logger.info("Smoke-test mode enabled; closing the window automatically.")
+        # The timer runs inside the real Qt event loop, so a smoke run exercises
+        # startup and shutdown without waiting for a person to close the window.
         QTimer.singleShot(SMOKE_TEST_CLOSE_DELAY_MS, app.quit)
 
     exit_code = int(app.exec())

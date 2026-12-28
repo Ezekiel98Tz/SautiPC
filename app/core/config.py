@@ -46,9 +46,13 @@ class AppConfig:
     app_version: str = __version__
 
     def __post_init__(self) -> None:
+        # Resolve the data directory once so database and log paths keep pointing
+        # to the same place even if the process working directory changes later.
         resolved_data_dir = Path(self.data_dir).expanduser().resolve()
         object.__setattr__(self, "data_dir", resolved_data_dir)
 
+        # Environment variables are often typed in lower case. Normalising here
+        # makes validation match Python's upper-case logging level names.
         normalised_level = str(self.log_level).strip().upper()
         if normalised_level not in LOG_LEVELS:
             allowed = ", ".join(sorted(LOG_LEVELS))

@@ -19,6 +19,8 @@ class Migration:
     statements: tuple[str, ...]
 
 
+# Never edit a migration after it has been applied to a database. Add a new
+# numbered Migration instead so existing local databases can upgrade in order.
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(
         version=1,

@@ -32,16 +32,16 @@ If `.venv` already exists, skip the creation step. Confirm the environment is he
 
 ## 3. Git workflow
 
-The repository is currently on branch `master` with no commits yet. The team should agree whether to use `main` or `master` as the default branch before the first commit (tracked as F0.10 in `PROJECT_PLAN.md`).
+The default branch is **`main`**. Local IDE configuration (`.idea/`) and runtime/environment artifacts are not tracked; see [ADR 0005](docs/decisions/0005-repository-hygiene-and-branching.md).
 
-Recommended flow once the default branch exists:
+Recommended flow:
 
 1. Pick an unstarted task from `PROJECT_PLAN.md`; confirm the primary owner and move status to `IN PROGRESS` with the date.
 2. Create a short-lived branch from the up-to-date default branch.
 3. Implement only that task, with tests and the required documentation updates.
 4. Run the relevant tests and the full suite locally.
 5. Open a pull request / merge request describing the task ID, what changed, how it was tested and any limitations. Link the task ID.
-6. At least one other member reviews. The reviewer checks correctness, architecture boundaries, tests, safety implications and documentation status.
+6. At least one other member reviews. The reviewer checks correctness, readability for learners, WHY-comments/docstrings, architecture boundaries, tests, safety implications, module guides/ADRs and status honesty.
 7. Merge after approval; update `PROJECT_PLAN.md` status only if the acceptance criteria are met. Mark phase-level completion only after team review.
 8. Delete the merged feature branch.
 
@@ -98,7 +98,11 @@ chore(setup): pin foundation dependencies
 - Use the body to explain **why**, important design decisions, trade-offs and test evidence. Mention the task ID (e.g. `Refs: P5.4`).
 - One logical change per commit.
 
-## 6. Code organisation and standards
+## 6. Mandatory code quality, documentation and learning standards
+
+SautiPC is a collaborative educational engineering project. Code must be understandable to students who are still developing their programming skills. **Prioritise readability, maintainability and clear explanations over unnecessarily sophisticated implementations.** These standards apply to every member and every coding agent.
+
+### 6.1 Module organisation
 
 Follow the established structure in `ARCHITECTURE.md`:
 
@@ -108,20 +112,82 @@ Follow the established structure in `ARCHITECTURE.md`:
 - `app/gui/` — PySide6 widgets, views and controllers/signals. No SQL or Windows automation logic in widgets.
 - `app/utils/` — only genuinely shared helpers; do not create dumping-ground utilities.
 - `tests/unit`, `tests/integration`, `tests/system` — tests by scope.
-- `docs/research`, `docs/diagrams`, `docs/decisions`, `docs/reports` — supporting evidence and reports.
+- `docs/research`, `docs/diagrams`, `docs/decisions`, `docs/reports` — supporting evidence, decisions and reports.
 - `scripts/` — reproducible training, data preparation, evaluation and utility scripts.
 
-Coding expectations:
+### 6.2 Python coding standards
 
-- Target Python 3.12; use modern type hints and `from __future__ import annotations` where it improves clarity.
-- Use `pathlib.Path`, dataclasses for config/data objects, explicit exception types and context managers for resources.
-- Keep functions and modules focused; prefer clear names over clever abstractions. Do not create empty interfaces/stubs for future phases unless the task explicitly requires them.
-- Write docstrings for public modules, classes and functions; comment **why** for non-obvious decisions, not what the next line does.
-- Use `app.core.logging.get_logger(__name__)` for application logging; do not leave debug `print` calls in library code (CLI error output is the exception).
-- Keep Qt imports inside `app/gui`; keep hardware/model imports lazy so tests and startup do not load large resources.
-- Formatting: 4-space indentation, readable line lengths (approximately 100 characters or fewer where practical), imports grouped standard library / third-party / first-party.
-- No secrets, credentials, API keys or personal data in source or tests.
-- Do not add a dependency casually. Prefer the standard library; if a new package is necessary, confirm it belongs to the approved stack (or record a proposed change), pin it in the appropriate requirements file and update `PROJECT_PLAN.md`.
+- **Names:** use descriptive variable, function, class and module names. Avoid unexplained abbreviations and single-letter names outside short mathematical/index contexts. A reader should know what `transcript_text` or `confidence_threshold` means without tracing its definition.
+- **Small functions:** give each function one clear responsibility. Split long or deeply nested logic into named helpers rather than adding clever comments to explain complexity.
+- **Simple expressions:** prefer straightforward `if`/loops/helpers over dense one-liners, nested comprehensions or clever tricks. Optimise for the next student reading the code, not for the shortest possible line.
+- **Type hints:** add type hints where practical, especially for function parameters, return values and public data structures. Use `from __future__ import annotations` where it improves clarity.
+- **Formatting and naming:** follow PEP 8 conventions — 4-space indentation, `snake_case` functions/variables, `PascalCase` classes, `UPPER_CASE` constants, 100 characters or fewer where practical, imports grouped standard library / third-party / first-party.
+- **Explicit exceptions:** catch specific exceptions and either handle them meaningfully or let them propagate with context. Never use bare `except:` or silently ignore an error. Distinguish user-facing failures, validation rejections and programming errors. Return codes are acceptable at the CLI boundary where documented (e.g. `app/main.py`).
+- **Understandable dependencies:** keep module dependencies pointing in the direction described in `ARCHITECTURE.md`. Avoid circular imports, hidden global state and deeply layered helper chains that hide where important logic lives.
+- **Avoid duplication:** extract shared logic when it is genuinely reused, but do not create an abstraction for a single trivial use. Duplication is preferable to a confusing abstraction that hides safety logic.
+- **Resources and data:** use `pathlib.Path`, dataclasses for structured config/data where appropriate, context managers for files/connections and parameterised SQL. Keep hardware/model imports lazy inside services so tests and startup do not load large resources.
+- **Logging and output:** use `app.core.logging.get_logger(__name__)` for application logging; no debug `print` calls in library code (CLI error output to stderr is the documented exception).
+- **Dependencies:** do not add a package casually. Prefer the standard library; confirm any new package fits the approved stack/phase, pin it in the correct requirements file, document why, and update `PROJECT_PLAN.md`.
+- **Secrets and privacy:** never put secrets, credentials, API keys, raw audio or personal data in source, tests, logs or Git.
+
+### 6.3 Comments and docstrings — explain WHY
+
+Comments must explain **why** an implementation or decision exists, especially when the reason is not obvious from the code itself. Do not fill files with comments that merely repeat the next line.
+
+| Avoid (repeats code) | Prefer (explains reasoning) |
+|---|---|
+| `# Convert text to lowercase` | `# Normalize command text so differences in capitalization do not create separate intent-classification inputs.` |
+| `# Set foreign keys ON` | `# SQLite disables foreign-key checks per connection by default, so enable them every time a connection is opened.` |
+| `# Commit the transaction` | `# Commit only after the caller's block succeeds; on failure roll back so callers never see a half-written transaction.` |
+
+Use comments to explain:
+
+- important design decisions and why an alternative was rejected;
+- why a particular algorithm, library or approach was selected;
+- why validation, confirmation or another restriction is necessary for safety;
+- assumptions and known limitations;
+- non-obvious behaviour, ordering requirements or platform quirks;
+- integration requirements between modules.
+
+Docstrings are required for public modules, classes and functions. For complicated functions, describe the purpose, parameters, return values and relevant exceptions (Google-style `Args`/`Returns`/`Raises` sections are welcome). Simple private helpers still need a short purpose statement when their name alone is not enough.
+
+### 6.4 Mandatory module documentation
+
+Documentation must teach the team how the entire application works. For **each major module**, `ARCHITECTURE.md` (Section 15, Module Guides) must explain:
+
+1. its responsibility;
+2. why it exists;
+3. how it works;
+4. its inputs and outputs;
+5. which modules it communicates with;
+6. important design decisions;
+7. how to test it;
+8. known limitations.
+
+Update the relevant module guide whenever its behaviour, interface, data flow or limitations change. Mark **IMPLEMENTED** versus **PLANNED/PLACEHOLDER** honestly so readers never mistake a planned boundary for working functionality. Keep `ARCHITECTURE.md` updated whenever architecture changes.
+
+### 6.5 Architecture Decision Records (ADRs)
+
+Significant technical decisions belong in `docs/decisions/` following the index and template in [`docs/decisions/README.md`](docs/decisions/README.md). Each ADR must include:
+
+- the problem being addressed;
+- alternatives considered;
+- the selected approach;
+- the reason for selection;
+- consequences and trade-offs;
+- status, owner and related verification/references.
+
+Write a new ADR (or supersede an old one with a linked new record) for changes to architecture boundaries, dependencies, database/migrations, ASR/ML selection, thresholds/confirmation policy, adaptive update rules or repository/tooling conventions. Record the summary in `PROJECT_PLAN.md` Technical Decisions and change history. Never silently rewrite an accepted decision.
+
+### 6.6 Code ownership and team learning
+
+Code must be structured so each member can understand the components they own:
+
+- **Abubakari** should be able to understand and review the complete system architecture, core bootstrap, database/validation boundaries and cross-module integration.
+- **James** should be able to understand the ML pipeline, datasets, feature extraction, classifier, adaptive update logic and evaluation process.
+- **Daniel** should be able to understand the GUI, database repositories/interactions, command interface/feedback and testing process.
+
+Ownership does **not** mean isolation: everyone still writes practical code, runs tests, reviews other areas and learns enough to explain their own work. Avoid hiding important logic (especially validation, safety decisions or ML evaluation) inside unnecessarily abstract or complicated helper layers. If a piece of logic is critical, it should be easy to find, named clearly and explained in the module guide.
 
 ## 7. Testing expectations
 
@@ -168,9 +234,9 @@ When you complete or change work:
 4. Add a dated entry to the change history for scope, architecture, dependency or milestone changes; add or update a technical decision when a meaningful design choice is made.
 5. Record new blockers/risks and remove or close resolved ones honestly.
 6. Do not invent completion dates or deadlines. Use actual evidence dates; the team approves deadlines.
-7. Update `ARCHITECTURE.md` whenever implemented boundaries, interfaces, data flow, schema or safety controls change. Clearly mark proposed versus implemented.
+7. Update `ARCHITECTURE.md` whenever implemented boundaries, interfaces, data flow, schema or safety controls change. Update the relevant module guide in Section 15 using the eight required points (responsibility, why, how, inputs/outputs, communication, decisions, testing, limitations). Clearly mark proposed versus implemented.
 8. Update `README.md` when setup, commands, dependencies, structure or current status changes.
-9. Add an ADR in `docs/decisions/` for significant technical decisions (e.g. ASR engine choice, classifier selection, database schema, safety threshold policy) and reference it from `PROJECT_PLAN.md`.
+9. Add an ADR in `docs/decisions/` for significant technical decisions (for example ASR engine choice, classifier selection, database schema, safety threshold policy, dependency or repository convention) covering the problem, alternatives, selected approach, reason, consequences/trade-offs and status; link it from `PROJECT_PLAN.md` Technical Decisions.
 10. Keep documentation consistent across files; if you find a contradiction, fix it in the same change or raise it as a blocker.
 
 ## 10. How to contribute as a team member

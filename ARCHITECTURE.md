@@ -2,7 +2,7 @@
 
 **Project:** SautiPC — Adaptive Bilingual Voice-Controlled Desktop System Using Speech Recognition and Machine Learning.
 
-**Document status:** Foundation baseline. This document distinguishes what is **implemented and tested** from what is **proposed** for later phases. [PROJECT_PLAN.md](PROJECT_PLAN.md) remains the authoritative roadmap and status tracker.
+**Document status:** Foundation baseline. This document distinguishes what is **implemented and tested** from what is **proposed** for later phases. Significant technical decisions are recorded in [`docs/decisions/`](docs/decisions/README.md). [PROJECT_PLAN.md](PROJECT_PLAN.md) remains the authoritative roadmap and status tracker.
 
 ## 1. Status legend
 
@@ -86,6 +86,8 @@ There is no controller/orchestrator, audio capture, speech engine, classifier, v
 | `tests/unit`, `tests/integration`, `tests/system` | **IMPLEMENTED** | Automated verification by test level | 24 foundation tests |
 | `docs/research`, `docs/decisions`, `docs/reports`, `docs/diagrams` | **PLACEHOLDER** | Phase research, decision records, reports, diagrams | `.gitkeep` only |
 | `scripts/` | **PLACEHOLDER** | Reproducible training, evaluation and utility scripts | `.gitkeep` only |
+
+Detailed teaching guides for each major module — responsibility, inputs/outputs, design reasoning, testing and limitations — are in [Section 15](#15-module-guides-teaching-reference).
 
 ## 5. Implemented startup data flow
 
@@ -371,3 +373,164 @@ At foundation handoff (2026-12-28):
 - No always-listening or arbitrary command execution capability.
 
 See [PROJECT_PLAN.md](PROJECT_PLAN.md) for phase tasks, owners, dependencies, deliverables, acceptance criteria and current status.
+
+## 15. Module Guides (Teaching Reference)
+
+This section explains each major module in a consistent format so every team member can understand the components they own and review the parts they do not. **IMPLEMENTED** guides describe current code; **PLANNED** guides describe intended boundaries only and must not be mistaken for working features.
+
+### 15.1 Entry Points and Startup (`app/main.py`, `app/__main__.py`, root `main.py`)
+
+- **Status and owner:** IMPLEMENTED. Primary owner: Daniel Emmanuel (startup shell/testing); bootstrap design reviewed by Abubakari Sued.
+- **Responsibility:** Turn a process launch into a configured, logged, database-initialised PySide6 window, and return a meaningful exit code.
+- **Why it exists:** Startup logic belongs in one understandable place. Keeping it separate from the window means configuration/database failures happen before any GUI widgets are created, and alternative launch commands do not duplicate logic.
+- **How it works:**
+  - `app/__main__.py` lets `python -m app` call `app.main.main()`.
+  - Root `main.py` is a compatibility launcher for `python main.py`.
+  - `app/main.py` parses `--smoke-test`, loads configuration, creates data/log directories, configures logging, initialises SQLite, creates/reuses `QApplication`, shows `MainWindow`, and runs the Qt event loop.
+  - In smoke mode a Qt timer quits the event loop after 350 ms so startup can be verified without manual interaction.
+- **Inputs and outputs:**
+  - Inputs: command-line arguments, environment variables (`SAUTIPC_DATA_DIR`, `SAUTIPC_LOG_LEVEL`), existing filesystem/database state.
+  - Outputs: visible window, log records/file, initialised database, exit code (`0` success, `1` initialisation failure, `2` invalid configuration).
+- **Communicates with:** `app.core.config`, `app.core.logging`, `app.database.init`, `app.gui.main_window`. It does not import future audio/speech/ML/automation modules.
+- **Design decisions:** non-GUI services fail before Qt starts; Qt only receives the executable name so it does not try to parse SautiPC flags; smoke mode runs inside the real event loop; dependency choices are recorded in [ADR 0001](docs/decisions/0001-layered-foundation-and-entry-points.md) and [ADR 0004](docs/decisions/0004-pyside6-shell-and-startup-verification.md).
+- **How to test:** `tests/system/test_gui_startup.py` launches all three entry points with `--smoke-test` and asserts files/logs/exit code. Manually run `.\.venv\Scripts\python.exe -m app --smoke-test` and `.\.venv\Scripts\python.exe -m pytest -v`.
+- **Known limitations:** only one window and one startup path exist; no orchestrator/controller, background workers, crash dialog or runtime reconfiguration; error messages for startup failures go to stderr/console rather than a GUI dialog.
+
+### 15.2 Configuration (`app/core/config.py`)
+
+- **Status and owner:** IMPLEMENTED. Owner: Abubakari Sued.
+- **Responsibility:** Provide one immutable source of local paths and basic settings.
+- **Why it exists:** Database, logs and tests must agree on where data lives. Central configuration avoids scattered hard-coded paths and lets tests redirect runtime data safely.
+- **How it works:** `AppConfig` resolves the data directory, validates/normalises the log level and derives `database_path`, `log_dir` and `log_path`. `load_config()` applies precedence: explicit `data_dir` → `SAUTIPC_DATA_DIR` → platform default (`%LOCALAPPDATA%\SautiPC`, fallback `~/.local/share/SautiPC`). `ensure_directories()` creates needed folders.
+- **Inputs and outputs:**
+  - Inputs: optional explicit `data_dir`, optional environment mapping, otherwise `os.environ`.
+  - Outputs: `AppConfig` or `ConfigurationError` for invalid log levels.
+- **Communicates with:** used by `app/main.py`, `app/core/logging.py`, `app/database/` (via `database_path`) and `MainWindow` (display only).
+- **Design decisions:** frozen dataclass prevents accidental mutation; no extra dependency such as `platformdirs`/`pydantic-settings`; local user data stays out of the repository. See [ADR 0002](docs/decisions/0002-configuration-and-logging.md).
+- **How to test:** `tests/unit/test_config.py` covers explicit paths, environment precedence, blank values, invalid levels, normalisation, directory creation and default-location fallback.
+- **Known limitations:** only two environment settings and no config-file/settings-UI support or runtime reload; path defaults are designed for Windows with a simple fallback for other development systems.
+
+### 15.3 Logging (`app/core/logging.py`)
+
+- **Status and owner:** IMPLEMENTED. Owner: Abubakari Sued.
+- **Responsibility:** Configure application logging under a dedicated `sautipc` logger hierarchy.
+- **Why it exists:** Failures in future microphone, ASR, ML, database and automation layers need persistent local diagnostics. A dedicated hierarchy keeps logs predictable and isolated from third-party libraries.
+- **How it works:** `get_logger(__name__)` maps module names such as `app.database.init` to `sautipc.database.init`. `configure_logging()` sets the level, stops propagation to the root logger, closes/replaces existing handlers (preventing duplicate lines and Windows file locks), and attaches stderr and rotating UTF-8 file handlers (1 MiB × 3 backups).
+- **Inputs and outputs:**
+  - Inputs: `AppConfig`, log level; modules send messages through `logging.Logger`.
+  - Outputs: formatted records on stderr and in `AppConfig.log_path`.
+- **Communicates with:** `app/core/config.py`; called during startup before database initialisation; future modules should call `get_logger(__name__)`.
+- **Design decisions:** standard library only; stderr for console diagnostics; bounded rotating files; replace handlers on reconfiguration. See [ADR 0002](docs/decisions/0002-configuration-and-logging.md).
+- **How to test:** `tests/unit/test_core.py` verifies hierarchy mapping, console/file output and level filtering using `tmp_path` and cleanup. A smoke run should create `logs/sautipc.log` in the configured data directory.
+- **Known limitations:** no structured/JSON logging, no separate audit log yet, and no automatic sensitive-data redaction. Future transcript/command logging must follow privacy/retention rules in Phase 2.
+
+### 15.4 Database Foundation (`app/database/`)
+
+- **Status and owner:** IMPLEMENTED foundation. Owner: Abubakari Sued; domain schema design in Phase 2 is led by Daniel Emmanuel.
+- **Responsibility:** Own the local SQLite location, configured connections, transactions and schema migration mechanism.
+- **Why it exists:** Preferences, history and adaptive phrases need reliable local persistence. Centralising connection rules prevents inconsistent foreign-key/transaction behaviour, and migrations protect existing local data as the schema grows.
+- **How it works:**
+  - `Database.connect()` creates parent folders and opens SQLite with `sqlite3.Row`, foreign keys enabled, 5 s timeout and 5000 ms busy timeout.
+  - `Database.session()` commits on success, rolls back on any exception and always closes.
+  - `initialize_database()` creates `schema_migrations` if needed, applies pending migrations in ascending version order inside the session transaction, records each version and returns the current schema version.
+  - Migration 1 creates `preferences(key, value, updated_at)` only.
+- **Inputs and outputs:**
+  - Inputs: database path (or `Database`), migration definitions, SQL executed by callers.
+  - Outputs: configured `sqlite3.Connection`/session, durable database file, schema version integer (`0` if uninitialised).
+- **Communicates with:** `app/core/config.py` for the path, `app/main.py` for startup initialisation, and future repositories/services (history, preferences, adaptive phrases). GUI widgets must not run SQL directly.
+- **Design decisions:** standard-library `sqlite3` without ORM; per-connection PRAGMAs; never edit applied migrations; domain tables deferred to Phase 2. See [ADR 0003](docs/decisions/0003-sqlite-connection-and-migrations.md).
+- **How to test:** `tests/unit/test_database.py` (connection settings, commit, rollback) and `tests/integration/test_database_initialization.py` (schema creation, idempotence, data preservation, fresh connections, uninitialised version). Always use `tmp_path`; never test against real user data. Phase 2/6/7 migrations must add migration tests in the same style.
+- **Known limitations:** only the empty foundation `preferences` table exists; no repositories/CRUD UI, backup/restore, encryption or history/phrase schema yet. SQLite is local/single-machine and not designed for heavy multi-process contention.
+
+### 15.5 Desktop GUI (`app/gui/`)
+
+- **Status and owner:** IMPLEMENTED foundation shell. Owner: Daniel Emmanuel; architecture review by Abubakari Sued.
+- **Responsibility:** Present application state and, in later phases, collect user interaction through PySide6.
+- **Why it exists:** A desktop application needs a clear, honest shell users can launch. The foundation shell also proves that PySide6, configuration, logging and database initialisation work together.
+- **How it works:** `MainWindow` builds a header, bootstrap status card, runtime environment facts (schema version, data directory, database/log paths, log level), a non-interactive planned-pipeline strip, and a footer. Styling lives in `styles.py`. The window receives only `AppConfig` and `schema_version`; it calls no database or automation code.
+- **Inputs and outputs:**
+  - Inputs: `AppConfig`, integer schema version.
+  - Outputs: visible window; named `QLabel` widgets used by tests (for example `appTitle`, `statusHeadline`, `databaseDetailLabel`). No command actions yet.
+- **Communicates with:** created by `app/main.py`; reads configuration values passed in. In later phases it should communicate only through an orchestrator/controller and Qt signals/slots, never by importing Windows automation or running SQL.
+- **Design decisions:** pinned PySide6; real bootstrap values shown instead of fake readiness; no microphone/automation controls until their safety layers exist; offscreen startup tests without adding `pytest-qt`. See [ADR 0004](docs/decisions/0004-pyside6-shell-and-startup-verification.md).
+- **How to test:** `tests/system/test_gui_startup.py` shows the window with `QT_QPA_PLATFORM=offscreen`, checks visible text/state and closes it. For UI changes, also run the real Windows smoke launch and visually inspect the window.
+- **Known limitations:** no interactive controls, settings, history, phrase manager, microphone controls, background threads or accessibility audit yet; layout is desktop-oriented with a fixed minimum size; no runtime theming.
+
+### 15.6 Audio Capture (`app/audio/`) — PLANNED
+
+- **Status and owners:** PLACEHOLDER (docstring only). Planned owners: Daniel Emmanuel (microphone controls) with Abubakari Sued (pipeline integration).
+- **Responsibility:** Capture a short microphone clip only while the user activates push-to-talk.
+- **Why it exists:** Microphone hardware, device selection and permissions are separate concerns from speech recognition. Isolating them allows the rest of the pipeline to be tested with fake audio.
+- **How it works (proposed):** Use `sounddevice`; provide device listing/selection, start/stop capture with timeout, conversion to a mono `AudioClip` (samples, sample rate, duration), and clear errors for missing/busy/denied devices. Resampling/audio conditioning is coordinated with Phase 4 improvements.
+- **Inputs and outputs:** Inputs: user push-to-talk action and selected device; outputs: in-memory `AudioClip` or a user-safe error. Raw audio is not persisted by default.
+- **Communicates with:** GUI capture controls, `app/speech` (clip consumer), configuration/audio settings. It should not know about NLP, ML or Windows execution.
+- **Design decisions:** push-to-talk only; no always-listening or hidden recording; hardware access behind a small service so tests can mock it.
+- **How to test (planned):** unit tests with a fake/mocked sounddevice stream; timeout, empty clip and device-error tests; documented manual microphone checks on Windows. No microphone required in the default pytest suite.
+- **Known limitations:** not implemented; actual device/permission behaviour, PortAudio packaging and noise conditions are unknown until Phases 3–4.
+
+### 15.7 Speech Recognition (`app/speech/`) — PLANNED
+
+- **Status and owners:** PLACEHOLDER (docstring only). Planned owners: Abubakari Sued (pipeline) with James Mwanjotile (language evaluation).
+- **Responsibility:** Convert an `AudioClip` into a transcript using local ASR.
+- **Why it exists:** ASR engines are heavy, configuration-sensitive dependencies. Keeping them behind one service allows engine evaluation (Faster-Whisper vs Whisper), lazy loading and mocked pipeline tests.
+- **How it works (proposed):** An adapter loads the selected model lazily from a configurable local path, prepares audio at the expected sample rate, calls the engine with a language option, handles empty/failed results and returns a `Transcript` (text, language, duration). Engine/model selection is decided in Phase 4 from evidence.
+- **Inputs and outputs:** Inputs: `AudioClip`, optional language setting; outputs: `Transcript` or explicit error. No model weights are stored in Git.
+- **Communicates with:** `app/audio` (clip source), `app/nlp` (transcript consumer), `app/core/config` (model/language settings). It never invokes commands.
+- **Design decisions:** no assumption that Swahili accuracy is sufficient — it must be tested with representative Tanzanian speakers; lazy model loading; offline/local model path; engine choice deferred to Phase 4; no models downloaded at foundation.
+- **How to test (planned):** unit tests with a fake ASR engine; reproducible WER/command-accuracy benchmark scripts on consented, documented datasets; manual spot checks on short clips. Default tests must not download models.
+- **Known limitations:** not implemented; engine/model, model size/license, latency, code-switching accuracy and offline packaging are unresolved until Phases 3–4.
+
+### 15.8 Natural Language Preprocessing (`app/nlp/`) — PLANNED
+
+- **Status and owner:** PLACEHOLDER (docstring only). Planned owner: James Mwanjotile with Abubakari Sued.
+- **Responsibility:** Normalise recognised text into a consistent form before feature extraction and classification.
+- **Why it exists:** Capitalisation, punctuation, spacing and spelling/format variations should not create separate classifier inputs. Preprocessing must preserve command meaning across English, Swahili and selected mixed-language phrases.
+- **How it works (proposed):** Deterministic, tested normalisation steps (case, whitespace, punctuation, language-specific token handling where justified by Phase 4 findings) returning a normalised string. Rules are documented and easy to change in one place.
+- **Inputs and outputs:** Input: transcript string (plus optional language metadata); output: normalised text string. No side effects or model calls.
+- **Communicates with:** `app/speech` (text source) and `app/ml` (normalised text consumer).
+- **Design decisions:** keep preprocessing explainable and deterministic; avoid aggressive stemming/translation that could destroy Swahili/mixed command cues; derive rules from real code-switching observations.
+- **How to test (planned):** table-driven unit tests covering English, Swahili, mixed phrases, punctuation/whitespace and edge cases; regression tests for any rule change.
+- **Known limitations:** not implemented; language-specific rules and any NLP utility library will be selected in Phase 5 after Phase 4 findings.
+
+### 15.9 Intent Classification and Evaluation (`app/ml/`) — PLANNED
+
+- **Status and owner:** PLACEHOLDER (docstring only). Owner: James Mwanjotile (dataset, features, training, evaluation); integration supported by Abubakari Sued; regression testing supported by Daniel Emmanuel.
+- **Responsibility:** Turn normalised command text into an intent prediction with confidence, and evaluate the model reproducibly.
+- **Why it exists:** The project needs to identify the intended allowlisted command robustly across language variants. Separating training/evaluation from runtime inference keeps experiments reproducible and prevents evaluation data from leaking into the running app.
+- **How it works (proposed):** Prepared/labelled dataset with speaker/template-aware splits → TF-IDF features fitted only on training data → Logistic Regression and Linear SVM candidates → selected model and vectoriser saved as versioned artifacts outside Git → lazy-loading classifier service returns `IntentPrediction(intent_id, confidence, normalized_text)` or an abstain/unknown result. Evaluation computes accuracy, macro/per-class precision, recall, F1, confusion matrix and confidence behaviour.
+- **Inputs and outputs:** Inputs: normalised text at inference; labelled dataset/config/scripts for training. Outputs: prediction/abstain, metrics/plots, model card, versioned model artifact metadata.
+- **Communicates with:** `app/nlp` (normalised text), command validator/orchestrator (prediction only — never the executor), `app/adaptive` (retraining input), database/model metadata as designed later. It must not decide executable permissions.
+- **Design decisions:** TF-IDF + Logistic Regression/Linear SVM are the initial approved candidates; confidence thresholds are required for safety; train/test leakage is prohibited; artifacts are versioned and kept out of Git; JSON/pickle loading is restricted to trusted local artifacts.
+- **How to test (planned):** unit tests for feature/classifier save/load/predict with small fixtures and fixed seeds; metrics unit tests; leakage checks; threshold/abstain negative tests; reproducible evaluation scripts; artifact version/checksum checks. No network or large downloads in default tests.
+- **Known limitations:** not implemented; dataset, language coverage, class list and thresholds do not exist yet; code-switching and limited-speaker bias must be measured before accuracy claims are made.
+
+### 15.10 Windows Automation (`app/automation/`) — PLANNED
+
+- **Status and owners:** PLACEHOLDER (docstring only). Planned owners: Abubakari Sued (validation/automation boundary) with Daniel Emmanuel (selected command execution functions).
+- **Responsibility:** Execute a small, fixed set of allowlisted Windows operations through typed adapters.
+- **Why it exists:** This is the highest-risk part of SautiPC. Isolating automation behind a validator/typed-command boundary ensures recognised speech can never become an arbitrary command.
+- **How it works (proposed):** One adapter per approved command ID. The executor accepts only an `ApprovedCommand` (fixed ID + validated typed arguments), uses `subprocess` with argument lists and `shell=False`, uses `pywinauto` only where UI-level automation is required, applies timeouts and returns a structured `ExecutionResult`.
+- **Inputs and outputs:** Input: `ApprovedCommand` produced by the validator after confirmation checks. Output: `ExecutionResult(succeeded, message, error_code)` for feedback/history.
+- **Communicates with:** validator/orchestrator (caller), feedback and history services (result consumer). It must never be imported by GUI widgets or accept raw transcript strings.
+- **Design decisions:** explicit allowlist, fixed adapters, typed arguments, no `shell=True`/`os.system`/`eval`/`exec`, confirmation enforced before execution, fail explicitly rather than retrying blindly. See `ARCHITECTURE.md` Section 11.
+- **How to test (planned):** unit tests with mocked process/UI automation; mandatory negative tests for unapproved IDs, malformed/injected arguments, confirmation bypass/expiry; manual Windows checks for each allowlisted command on the target environment.
+- **Known limitations:** not implemented; allowlist v1 and risk classifications are Phase 1 deliverables; `pywinauto` behaviour varies with Windows apps/focus/scaling; destructive commands require extra UX design.
+
+### 15.11 Adaptive Learning (`app/adaptive/`) — PLANNED
+
+- **Status and owners:** PLACEHOLDER (docstring only). Planned owners: Daniel Emmanuel (phrase workflow/storage), James Mwanjotile (model update/retraining), Abubakari Sued (safety/integration).
+- **Responsibility:** Let users add alternative phrases for existing approved commands and safely update the classifier without expanding what the system can execute.
+- **Why it exists:** Fixed starter phrases will not cover every speaker's wording. Adaptability improves usability, but it must never become a way to add privileges or bypass validation.
+- **How it works (proposed):** User selects an existing allowlisted intent and enters a phrase → normalise/validate (non-empty, length, duplicates/conflicts) → store in a future `alternative_phrases` SQLite table → retrain/update a versioned model from base data plus approved phrases → evaluation gate checks base held-out and new-phrase performance → activate only if acceptable, otherwise retain previous model; keep rollback path and audit record.
+- **Inputs and outputs:** Inputs: intent ID + phrase text, base model/data, evaluation fixtures. Outputs: stored phrase, new model version or rejection, evaluation metrics/audit record.
+- **Communicates with:** GUI/orchestrator, `app/database` (phrase repository), `app/ml` (model update), allowlist/validator (read-only reference). It may never modify the allowlist or executor.
+- **Design decisions:** phrases only attach to existing approved intents; model changes pass an evaluation gate; previous model retained for rollback; phrase and model changes are logged. See `ARCHITECTURE.md` Section 12.
+- **How to test (planned):** temporary-database migration/repository tests; negative guard tests for privilege-escalation phrases; deterministic retraining and rollback tests; before/after adaptation evaluation on held-out data. No network in tests.
+- **Known limitations:** not implemented; storage schema, update algorithm, evaluation thresholds and audit detail are designed in Phase 6.
+
+### 15.12 Shared Helpers, Tests, Scripts and Docs
+
+- `app/utils/` is intentionally empty of code; shared helpers are added only when genuinely reused.
+- `tests/` is split by level: unit (pure/component), integration (database/multi-module), system (entry-point/GUI). See `PROJECT_PLAN.md` Section 10 and `CONTRIBUTING.md` Section 7 for testing rules.
+- `scripts/` will hold reproducible evaluation/training/utility scripts; they must not contain hidden runtime privileges.
+- `docs/decisions/` stores ADRs; `docs/research/`, `docs/reports/` and `docs/diagrams/` store phase evidence. `PROJECT_PLAN.md` remains the single source of truth for status and ownership.

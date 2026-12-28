@@ -39,6 +39,9 @@ def configure_logging(
     logger.setLevel(getattr(logging, config.log_level))
     logger.propagate = False
 
+    # Replace handlers rather than adding to them. Reconfiguring with old
+    # handlers still attached would duplicate log lines and could keep an old
+    # log file locked on Windows (for example between tests).
     for existing_handler in list(logger.handlers):
         logger.removeHandler(existing_handler)
         existing_handler.close()
@@ -46,11 +49,15 @@ def configure_logging(
     formatter = logging.Formatter(LOG_FORMAT, datefmt=LOG_DATE_FORMAT)
 
     if console:
+        # Console logs go to stderr so stdout remains available for explicit
+        # command-line output from tools and scripts.
         stream_handler = logging.StreamHandler(sys.stderr)
         stream_handler.setFormatter(formatter)
         logger.addHandler(stream_handler)
 
     if log_file:
+        # Rotate at 1 MiB with three backups so diagnostics stay useful without
+        # allowing log files to grow without bound on a student laptop.
         file_handler = RotatingFileHandler(
             config.log_path,
             maxBytes=MAX_LOG_BYTES,
@@ -79,5 +86,7 @@ def get_logger(name: str) -> logging.Logger:
     if name.startswith(f"{LOGGER_NAME}."):
         return logging.getLogger(name)
 
+    # Module names such as "app.database.init" are mapped under the dedicated
+    # "sautipc" logger so all application output shares the same handlers.
     suffix = name.removeprefix("app.").lstrip(".")
     return logging.getLogger(f"{LOGGER_NAME}.{suffix}" if suffix else LOGGER_NAME)

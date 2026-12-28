@@ -41,7 +41,8 @@ def test_main_window_shows_foundation_state(qapp, tmp_path: Path) -> None:
         assert window.windowTitle() == "SautiPC — Foundation"
         assert window.schema_version == 1
         assert window.findChild(QLabel, "appTitle").text() == "SautiPC"
-        assert window.findChild(QLabel, "statusHeadline").text() == "Foundation shell is operational"
+        headline = window.findChild(QLabel, "statusHeadline").text()
+        assert headline == "Foundation shell is operational"
         assert window.findChild(QLabel, "subtitle").text().startswith(
             "Adaptive Bilingual Voice-Controlled Desktop System"
         )

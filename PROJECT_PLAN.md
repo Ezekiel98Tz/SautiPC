@@ -8,8 +8,8 @@
 | Official project title | Adaptive Bilingual Voice-Controlled Desktop System Using Speech Recognition and Machine Learning. |
 | Maintained by | All three team members; coordinated by Abubakari Sued (Technical Lead) |
 | Last updated | 2026-12-28 |
-| Current phase | **Phase 0 — Foundation Setup: IN PROGRESS** (implementation and automated verification complete; team review/approval and Git baseline pending) |
-| Next phase after approval | **Phase 1 — Requirements and Literature Review: NOT STARTED** |
+| Current phase | **Phase 0 — Foundation Setup: COMPLETED (2026-12-28)** on `main`; initial foundation commit `551ad25` plus follow-up standards/documentation commit |
+| Next phase | **Phase 1 — Requirements and Literature Review: NOT STARTED** |
 | Status vocabulary | `NOT STARTED` · `IN PROGRESS` · `BLOCKED` · `COMPLETED` |
 
 > **How to use this document:** It is authoritative. Supporting detail lives in `ARCHITECTURE.md`, `README.md`, `CONTRIBUTING.md` and `AGENTS.md`. Update task status only with evidence that the task's acceptance criteria are met. Phase-level `COMPLETED` requires team review. Do not mark work complete merely because files exist.
@@ -137,7 +137,7 @@ This is the approved proposed stack. The foundation installs only what is needed
 | Windows automation | pywinauto and subprocess | NOT IMPLEMENTED; `pywinauto` not installed | Prefer `subprocess` with argument lists and `shell=False` for simple launches; use `pywinauto` only for approved UI-level operations. |
 | Data analysis | pandas and Matplotlib | NOT INSTALLED | Used in evaluation/reporting phases (4, 5, 6, 8) as needed. |
 | Testing | pytest | **Installed: `pytest==9.2.0`** (pinned in `requirements-dev.txt`) | 24 passing foundation tests. |
-| Version control | Git | Git repository initialised; no commits yet | Branch/default-branch and pre-staged `.idea/` decision pending (F0.10). |
+| Version control | Git | Repository on `main`; initial foundation commit `551ad25` (`chore: establish SautiPC project foundation`) | `.idea/` untracked while preserved locally; `.venv/`, caches, runtime DB/logs, datasets/models ignored; follow-up standards/docs commit on `main`. |
 
 **Dependency policy:** foundation pin files are `requirements.txt` (runtime) and `requirements-dev.txt` (dev/test). Phase-specific packages are added and pinned in the phase that introduces them, with team awareness of size/licensing/offline impact. Do not change stack selections or add unrelated tools without documenting the reason and updating this plan.
 
@@ -190,7 +190,7 @@ Safety gates occur after classification and before execution; the adaptive workf
 
 | Phase | Name | Focus | Current status |
 |---|---|---|---|
-| Phase 0 | Foundation Setup | Repository structure, config, logging, SQLite foundation, runnable PySide6 shell, tests, docs | **IN PROGRESS** (implementation verified, team approval pending) |
+| Phase 0 | Foundation Setup | Repository structure, config, logging, SQLite foundation, runnable PySide6 shell, tests, docs, coding standards, module guides, ADRs, clean Git baseline | **COMPLETED** (2026-12-28; commits on `main`) |
 | Phase 1 | Requirements and Literature Review | Existing systems, research gap, functional/non-functional requirements, command scope, research documentation | **NOT STARTED** |
 | Phase 2 | System Architecture and Design | Architecture, module/data-flow/database design, technology justification, simulation design | **NOT STARTED** |
 | Phase 3 | Simulation and Proof of Concept | Microphone input, speech-to-text, initial command identification, safe Windows execution, initial demo | **NOT STARTED** |
@@ -217,10 +217,10 @@ Task statuses use only `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `COMPLETED`. `CO
 ### Phase 0 — Foundation Setup
 
 - **Objective:** Establish a clean, professional, runnable and documented engineering foundation that all three members can build on, without implementing future phases.
-- **Current status:** `IN PROGRESS` — F0.1–F0.8 verified; F0.9 team review and F0.10 Git baseline remain open.
+- **Current status:** `COMPLETED` (2026-12-28) — F0.1–F0.11 verified; team agreed the recommended foundation decisions; initial commit `551ad25` created on `main`; standards, module guides and ADRs finalized.
 - **Phase dependencies:** None (initial phase).
-- **Phase deliverable summary:** project structure; dependency manifests/environment; central config/logging; SQLite connection/initialisation/migrations; PySide6 startup shell and entry points; pytest infrastructure and initial tests; baseline documentation (`README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `AGENTS.md`, `PROJECT_PLAN.md`); verified startup and test evidence.
-- **Phase exit conditions:** all F0 tasks accepted with evidence; all three members approve the foundation; pre-existing `.idea/` and default branch decisions resolved; initial Git commit created with no runtime/IDE/venv artifacts; Phase 0 marked `COMPLETED` in this plan; Phases 1–8 remain not started.
+- **Phase deliverable summary:** project structure; dependency manifests/environment; central config/logging; SQLite connection/initialisation/migrations; PySide6 startup shell and entry points; pytest infrastructure and initial tests; baseline documentation (`README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `AGENTS.md`, `PROJECT_PLAN.md`); mandatory team coding/documentation standards; module teaching guides; ADRs 0001–0005; clean Git baseline on `main`; verified startup and test evidence.
+- **Phase exit conditions (met):** all F0 tasks accepted with evidence; team agreement on recommended foundation decisions recorded; `.idea/` untracked while preserved locally; default branch set to `main`; initial commit created and reviewed with no runtime/IDE/venv artifacts; Phase 0 marked `COMPLETED`; Phases 1–8 remain `NOT STARTED`.
 
 **Tasks and ownership**
 
@@ -234,8 +234,9 @@ Task statuses use only `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `COMPLETED`. `CO
 | F0.6 | Implement runnable PySide6 startup shell, entry points and startup smoke mode | Daniel | Abubakari | F0.3, F0.4, F0.5 | `COMPLETED` |
 | F0.7 | Configure pytest and create initial unit/integration/system tests for config, DB, core and GUI startup | Daniel | James | F0.4, F0.5, F0.6 | `COMPLETED` |
 | F0.8 | Create baseline documentation (`README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `AGENTS.md`, `PROJECT_PLAN.md`) | Daniel | Abubakari, James | F0.1–F0.7 | `COMPLETED` |
-| F0.9 | Team review, verification and formal foundation approval; assign revised deadlines | All three (coordinated by Abubakari) | — | F0.8 | `IN PROGRESS` |
-| F0.10 | Resolve `.idea/` tracking and default-branch (`main`/`master`) decisions; create clean initial Git commit | Abubakari | Daniel | F0.7, F0.8 | `BLOCKED` |
+| F0.9 | Team agreement on recommended foundation decisions and authorization to finalize without waiting for individual administrative approvals | All three (coordinated by Abubakari) | — | F0.8 | `COMPLETED` |
+| F0.10 | Set default branch to `main`; untrack `.idea/` while preserving local files; review staged diff; create and verify clean initial Git commit | Abubakari | Daniel | F0.7, F0.8 | `COMPLETED` |
+| F0.11 | Establish mandatory team code-quality/documentation standards, module teaching guides, ADRs and updated agent instructions | Daniel | Abubakari, James | F0.8 | `COMPLETED` |
 
 **Deliverables and acceptance criteria**
 
@@ -249,10 +250,11 @@ Task statuses use only `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `COMPLETED`. `CO
 | F0.6 | `app/main.py`, `app/__main__.py`, `main.py`, `app/gui/main_window.py`, `styles.py` | App starts via `python -m app`, `python -m app.main`, `python main.py`; window shows actual schema/path/log facts and states voice/automation are disabled; `--smoke-test` exits 0; no voice/automation functionality. **Evidence:** system tests + real Windows smoke launch. |
 | F0.7 | `pytest.ini`, `tests/unit`, `tests/integration`, `tests/system` | All initial tests pass covering config, DB connection, DB initialisation, core logging/version, GUI startup and entry-point smoke launches. **Evidence:** Section 11 (24 passed). |
 | F0.8 | `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `AGENTS.md`, `PROJECT_PLAN.md` | All required sections present, consistent with implemented code; implemented vs proposed clearly distinguished; no invented deadlines; roadmap Phases 1–8 complete with ownership, dependencies, deliverables, acceptance criteria, testing requirements and status; author consistency check performed. |
-| F0.9 | Review notes and Foundation Approval Record (Section 15) | Each member reviews foundation, dependencies, docs, safety invariants and verification evidence; concerns resolved or recorded; foundation approval recorded; revised deadlines agreed if needed. **Status:** pending. |
-| F0.10 | `.gitignore`, tracked-files decision, initial commit | Team decides `.idea/` tracking and default branch; `.venv/`, runtime DB/logs, datasets/models and IDE artifacts not tracked (except intentional decision); clean initial commit exists. **Blocker:** pre-existing `.idea/` files are staged and branch is `master` with no commits. |
+| F0.9 | Team agreement and Foundation Approval/Decision Record (Section 15) | Team agreed to proceed with the recommended foundation decisions and authorized finalization without waiting for individual administrative signatures; agreement recorded in Section 15 and change history on 2026-12-28. **Evidence:** team task agreement; no individual signature forged. |
+| F0.10 | `.gitignore`, untracked `.idea/`, `main` branch, initial commit | Branch set to `main`; `.idea/` removed from index (`git rm -r --cached -f .idea`) with all six local IDE files preserved; staged/unstaged changes inspected; 42-file staged diff reviewed with no forbidden paths; initial commit `551ad25` created with message `chore: establish SautiPC project foundation`; post-commit `git status` clean, branch `main`, log verified; 24 tests passed (2.82 s) and real smoke launch exit 0. |
+| F0.11 | Coding standards, module guides, ADRs and updated documentation | Mandatory standards added to `CONTRIBUTING.md` and `AGENTS.md`; WHY-focused comments/docstrings added to foundation code; `ARCHITECTURE.md` Section 15 module guides cover all major modules (8 required points each); `docs/decisions/` contains ADR index and 0001–0005 (problem, alternatives, decision, reason, consequences); README/PROJECT_PLAN updated. **Evidence:** final verification `compileall` exit 0, 24 tests passed (3.06 s), `pip check` clean, real smoke exit 0. |
 
-**Testing requirements:** `python -m pip check`; `.\.venv\Scripts\python.exe -m pytest -v`; `.\.venv\Scripts\python.exe -m app --smoke-test` on the real Windows platform; inspect generated DB/log in a temporary data directory; no model downloads/network in tests.
+**Testing requirements:** `python -m pip check`; `.\.venv\Scripts\python.exe -m compileall -q app tests main.py`; `.\.venv\Scripts\python.exe -m pytest -v`; `.\.venv\Scripts\python.exe -m app --smoke-test` on the real Windows platform; inspect generated DB/log in a temporary data directory; no model downloads/network in tests.
 
 ---
 
@@ -260,7 +262,7 @@ Task statuses use only `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `COMPLETED`. `CO
 
 - **Objective:** Establish a well-sourced, testable and safety-aware requirements baseline and command scope for SautiPC.
 - **Current status:** `NOT STARTED`
-- **Phase dependencies:** Phase 0 approval (F0.9/F0.10).
+- **Phase dependencies:** Phase 0 completion (F0.9–F0.11; baseline commit `551ad25` on `main`).
 - **Phase deliverables:** literature/related-system review, research gap statement, requirements specification (FR/NFR), command scope and allowlist v1, language data collection protocol, Phase 1 report/review record.
 - **Phase exit conditions:** all Phase 1 deliverables reviewed; allowlist v1 approved with risk categories; requirements are testable and traceable; data collection and consent approach approved; no unresolved contradictions with scope.
 
@@ -268,7 +270,7 @@ Task statuses use only `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `COMPLETED`. `CO
 
 | ID | Task | Primary owner | Supporting | Depends on | Status |
 |---|---|---|---|---|---|
-| P1.1 | Existing-system research: desktop voice control, Windows speech tools, bilingual/code-switched command systems (capabilities, safety, limitations, sources) | Daniel | James, Abubakari | F0.9 | `NOT STARTED` |
+| P1.1 | Existing-system research: desktop voice control, Windows speech tools, bilingual/code-switched command systems (capabilities, safety, limitations, sources) | Daniel | James, Abubakari | Phase 0 complete | `NOT STARTED` |
 | P1.2 | Research gap and problem statement derived from the review and Tanzanian bilingual context | James | Daniel, Abubakari | P1.1 | `NOT STARTED` |
 | P1.3 | Functional requirements and user stories with traceable FR IDs | Abubakari | Daniel, James | P1.1, P1.2 | `NOT STARTED` |
 | P1.4 | Non-functional requirements: safety, privacy, usability, performance, reliability, maintainability, compatibility | Daniel | James, Abubakari | P1.1, P1.2 | `NOT STARTED` |
@@ -554,7 +556,7 @@ Task statuses use only `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `COMPLETED`. `CO
 
 ### 9.1 Phase-level dependency chain
 
-- **Phase 0 → Phase 1:** foundation approval and Git baseline gate the start of Phase 1.
+- **Phase 0 → Phase 1:** Phase 0 completion and the clean Git baseline (`551ad25` on `main`) are the starting point for Phase 1 (which remains `NOT STARTED`).
 - **Phase 1 → Phase 2:** requirements, allowlist v1 (P1.5) and data protocol (P1.6) are inputs to architecture, safety and database design.
 - **Phase 2 → Phase 3:** approved interfaces, safety design and PoC plan gate implementation spikes.
 - **Phase 3 → Phases 4 and 5:** the PoC proves capture, ASR, mapping, validation/executor and end-to-end path. Phase 4 (ASR/language) and Phase 5 (NLP/ML) can proceed partly in parallel once their Phase 2 interfaces and Phase 3 baseline exist; Phase 5 preprocessing consumes Phase 4 code-switching findings (P4.4).
@@ -564,13 +566,13 @@ Task statuses use only `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `COMPLETED`. `CO
 
 ### 9.2 Critical-path dependencies
 
-`Phase 0 approval (F0.9/F0.10) → P1.3/P1.5 → P2.2/P2.4/P2.6 → P3.1–P3.5 → P5.1–P5.6 → P6.2–P6.4 → P7.3/P7.4/P7.6 → P7.8 → P8.2/P8.3/P8.6/P8.10`
+`Phase 0 complete (F0.9–F0.11, commit 551ad25) → P1.3/P1.5 → P2.2/P2.4/P2.6 → P3.1–P3.5 → P5.1–P5.6 → P6.2–P6.4 → P7.3/P7.4/P7.6 → P7.8 → P8.2/P8.3/P8.6/P8.10`
 
 ### 9.3 Shared dependency gates
 
 | Dependency | Blocks | Owner |
 |---|---|---|
-| Foundation approval (F0.9) and Git baseline (F0.10) | All Phase 1 work | All / Abubakari |
+| Foundation completion (F0.9–F0.11) and Git baseline (F0.10) — **completed 2026-12-28** | All Phase 1 work (gate now open; Phase 1 still `NOT STARTED`) | All / Abubakari |
 | Command allowlist v1 (P1.5) | P3.3, P3.4, P6.3, P7.3, P7.4 | Abubakari with team approval |
 | Data collection/consent protocol (P1.6) | P4.2, P4.3, P5.2 (and any representative speaker data) | James with Daniel |
 | Interface contracts (P2.2) and safety design (P2.6) | Phase 3 onward; automation/validation/adaptive work | Abubakari |
@@ -613,7 +615,7 @@ Command:
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Result: **24 passed** (3.16 s initial run; 4.01 s final verification run) on Python 3.12.6, pytest 9.2.0, win32. `compileall` also exited 0.
+Result: **24 passed** on every verification run on Python 3.12.6, pytest 9.2.0, win32 (initial 3.16 s; final foundation run 4.01 s; post-initial-commit run 2.82 s; final standards/documentation verification 3.06 s).
 
 | Area | Tests | Result |
 |---|---|---|
@@ -623,7 +625,7 @@ Result: **24 passed** (3.16 s initial run; 4.01 s final verification run) on Pyt
 | DB initialisation/migrations (`tests/integration/test_database_initialization.py`) | 4 | PASS |
 | GUI startup + 3 entry-point smoke launches (`tests/system/test_gui_startup.py`) | 4 | PASS |
 
-Additional checks: `pip check` → "No broken requirements found."; `.\.venv\Scripts\python.exe -m app --smoke-test` on the real Windows platform → exit code 0, DB/log created under a temporary data directory. A screenshot/render check of the real window confirmed the layout renders correctly.
+Additional final verification (2026-12-28): `.\.venv\Scripts\python.exe -m compileall -q app tests main.py` → exit code 0; `pip check` → "No broken requirements found."; `.\.venv\Scripts\python.exe -m app --smoke-test` on the real Windows platform → exit code 0 with migration 1 applied and DB/log created under a temporary data directory. No test was skipped and no future-phase code was added. A real-window render check during foundation setup confirmed the layout renders correctly.
 
 ---
 
@@ -644,7 +646,7 @@ Additional checks: `pip check` → "No broken requirements found."; `.\.venv\Scr
 
 | Phase | Status | Evidence / completed work | Remaining before phase can be `COMPLETED` |
 |---|---|---|---|
-| Phase 0 — Foundation Setup | **IN PROGRESS** | F0.1–F0.8 complete with evidence (structure, deps, config, logging, DB, GUI shell, 24 tests, real smoke launch, docs) | F0.9 team review/approval; F0.10 Git decisions + initial commit; update Phase 0 status/milestones |
+| Phase 0 — Foundation Setup | **COMPLETED** (2026-12-28) | F0.1–F0.11 complete with evidence: structure, deps, config, logging, DB, GUI shell, 24 tests, real smoke launch, docs, coding standards, module guides, ADRs, `main` branch, `.idea/` untracked, initial commit `551ad25` | None — Phase 0 complete. Phase 1 is `NOT STARTED` and awaits team kickoff. |
 | Phase 1 — Requirements and Literature Review | `NOT STARTED` | None | All Phase 1 tasks |
 | Phase 2 — System Architecture and Design | `NOT STARTED` | None | All Phase 2 tasks; revised schedule approval |
 | Phase 3 — Simulation and Proof of Concept | `NOT STARTED` | None | All Phase 3 tasks |
@@ -664,22 +666,25 @@ Additional checks: `pip check` → "No broken requirements found."; `.\.venv\Scr
 | F0.4 Config/logging | `COMPLETED` | `AppConfig`/`load_config`/`default_data_dir`/`ConfigurationError` and rotating `sautipc` logging implemented; 13 unit tests across config/logging/version pass. |
 | F0.5 SQLite foundation | `COMPLETED` | `Database` sessions, migration 1 (`create_preferences`), idempotent `initialize_database`, `get_schema_version`; 7 DB unit/integration tests pass. |
 | F0.6 Runnable PySide6 shell | `COMPLETED` | `app/main.py`, `app/__main__.py`, root `main.py` compatibility launcher, `MainWindow`/styles; system tests cover GUI and entry points; real Windows smoke exit 0. |
-| F0.7 Test infrastructure | `COMPLETED` | `pytest.ini`, 24 tests across unit/integration/system; full runs **24 passed** on 2026-12-28 (3.16 s initial; 4.01 s final verification). |
-| F0.8 Baseline docs | `COMPLETED` | `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `AGENTS.md`, `PROJECT_PLAN.md` written with required sections and implemented-vs-proposed clarity; author consistency check completed. |
-| F0.9 Team review & approval | `IN PROGRESS` | Pending all-member review, sign-off in Section 15 and any requested changes. |
-| F0.10 Git baseline | `BLOCKED` | `.gitignore` and manifests ready; no commits exist; pre-existing `.idea/` files are staged and branch is `master` — team decision needed. |
+| F0.7 Test infrastructure | `COMPLETED` | `pytest.ini`, 24 tests across unit/integration/system; full runs **24 passed** on 2026-12-28 (3.16 s initial; 4.01 s final foundation verification; 3.06 s final standards verification). |
+| F0.8 Baseline docs | `COMPLETED` | `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `AGENTS.md`, `PROJECT_PLAN.md` written with required sections and implemented-vs-proposed clarity; accepted under team agreement 2026-12-28. |
+| F0.9 Team agreement & approval | `COMPLETED` | Team agreed to proceed with the recommended foundation decisions and authorized finalization without waiting for individual administrative approvals; recorded in Section 15 and change history on 2026-12-28. |
+| F0.10 Git baseline | `COMPLETED` | Branch `main`; `.idea/` removed from index while all local files preserved; staged diff reviewed (42 files, no forbidden paths); initial commit `551ad25` — `chore: establish SautiPC project foundation`; post-commit status clean, 24 tests passed (2.82 s), real smoke exit 0. |
+| F0.11 Standards, module guides & ADRs | `COMPLETED` | Mandatory standards in `CONTRIBUTING.md` §6 and `AGENTS.md`; WHY comments/docstrings in code; `ARCHITECTURE.md` §15 teaching guides for all major modules; `docs/decisions/` index + ADRs 0001–0005; README/plan updated. Final verification: `compileall` exit 0, 24 passed (3.06 s), `pip check` clean, real smoke exit 0. |
 
 ### 11.4 What is implemented vs deliberately absent
 
-- **Implemented and tested:** central config/env overrides; rotating local logging; SQLite connection/session/migrations; PySide6 window showing real runtime facts; three entry points; `--smoke-test`; initial pytest suite; foundation docs.
+- **Implemented and tested:** central config/env overrides; rotating local logging; SQLite connection/session/migrations; PySide6 window showing real runtime facts; three entry points; `--smoke-test`; initial pytest suite; foundation docs; mandatory coding/documentation standards; module teaching guides; ADRs 0001–0005; clean Git baseline on `main` with `.idea/` untracked/preserved locally.
 - **Deliberately absent (do not claim as working):** microphone capture, ASR, audio processing, NLP preprocessing, dataset/ML training/classification, adaptive phrases/retraining, command allowlist/validator/confirmation, Windows automation, preferences/history features, full GUI. `app/audio`, `app/speech`, `app/nlp`, `app/ml`, `app/automation`, `app/adaptive` contain docstrings only.
 
-### 11.5 Remaining before Foundation Setup can be marked `COMPLETED`
+### 11.5 Phase 0 completion record
 
-1. **F0.9:** All three members review the foundation, run/verify tests and smoke launch in their environment, review pinned versions and docs, and record approval in Section 15. Address any requested changes.
-2. **F0.10:** Agree whether `.idea/` should be tracked (recommended: untrack; `.gitignore` already ignores it) and whether the default branch is `main` or `master`; arrange a clean initial commit that excludes `.venv/`, runtime DB/logs, caches and datasets/models.
-3. Update this plan: set F0.9/F0.10 and Phase 0 to `COMPLETED`, record the approval/commit evidence, and add the milestone in Section 14.
-4. Only then begin Phase 1; no future-phase code should be included in the foundation commit.
+Phase 0 — Foundation Setup was completed on **2026-12-28**. Evidence:
+
+1. **F0.9:** Team agreed to the recommended foundation decisions and authorized finalization; agreement recorded in Section 15 (no individual signature was forged).
+2. **F0.10:** Default branch set to `main`; `.idea/` excluded from Git tracking while all local IDE files were preserved; staged diff reviewed; initial commit `551ad25` (`chore: establish SautiPC project foundation`) created and verified; post-commit tests/smoke passed.
+3. **F0.11:** Mandatory readable/educational code standards, WHY-comment guidance, module teaching guides and ADRs added; final `compileall`, 24-test pytest run, `pip check` and real Windows smoke test passed.
+4. **Next steps:** Phase 1 — Requirements and Literature Review is **NOT STARTED**. When the team begins it, select the Phase 1 tasks, update their status from `NOT STARTED`, and follow the approved workflow. No future-phase functionality was implemented during Phase 0 finalization.
 
 ---
 
@@ -687,18 +692,19 @@ Additional checks: `pip check` → "No broken requirements found."; `.\.venv\Scr
 
 | ID | Type | Description | Impact | Mitigation / owner | Status |
 |---|---|---|---|---|---|
-| B-01 | Blocker | Foundation review/approval (F0.9) not yet completed | Phase 0 cannot be marked `COMPLETED`; Phase 1 gate waits on approval | Schedule team review; record sign-off in Section 15; All members / Abubakari coordinates | OPEN |
-| B-02 | Blocker | Git baseline decisions pending: pre-existing `.idea/` files are staged, branch is `master` with no commits | No clean initial history; risk of accidentally tracking IDE files; F0.10 blocked | Team decides `.idea/` tracking (recommend untrack) and default branch; then initial commit; Abubakari | OPEN |
+| B-01 | Blocker | Foundation review/approval (F0.9) not yet completed | Phase 0 cannot be marked `COMPLETED`; Phase 1 gate waits on approval | **Resolved 2026-12-28:** team agreed to recommended foundation decisions and authorized finalization; recorded in Section 15; All / Abubakari | RESOLVED |
+| B-02 | Blocker | Git baseline decisions pending: pre-existing `.idea/` files are staged, branch is `master` with no commits | No clean initial history; risk of accidentally tracking IDE files; F0.10 blocked | **Resolved 2026-12-28:** branch set to `main`, `.idea/` untracked while preserved locally, `.gitignore` verified, staged diff reviewed, initial commit `551ad25` created and verified; Abubakari / Daniel | RESOLVED |
 | R-01 | Risk (High) | Swahili/Tanzanian accent and code-switched ASR accuracy is unproven | Misrecognition, poor usability, wrong command candidates | Do not assume accuracy; representative-speaker evaluation (P4.2–P4.4); confidence thresholds/rejection; feedback; James/Abubakari | OPEN |
 | R-02 | Risk (High) | Misclassification or unsafe execution / false triggers | Unintended desktop actions | Allowlist, validator, confidence thresholds, confirmations, fixed adapters, push-to-talk, mandatory negative tests; Abubakari/Daniel | OPEN (controls designed; not implemented) |
 | R-03 | Risk (High) | ASR model size, download, licensing and offline packaging constraints | Slow setup, large artifacts, demo failure without network | Compare Faster-Whisper/Whisper in Phase 4; lazy loading; local configurable model path; no downloads at foundation; explicit approval; Abubakari/James | OPEN |
 | R-04 | Risk (Medium) | Windows automation fragility (focus, permissions, display scaling, app versions) | Command failures or inconsistent behaviour | Restrict allowlist; fixed adapters with timeouts/clear errors; test on target environment; prefer safe subprocess; Abubakari/Daniel | OPEN |
 | R-05 | Risk (Medium) | Microphone availability, permissions, device selection and background noise | Capture failures or poor ASR accuracy | Push-to-talk, device selection, error states/retry, Phase 4 audio improvements; Daniel/Abubakari | OPEN |
 | R-06 | Risk (Medium) | Dataset bias, small/limited speaker sample, privacy/consent | Metrics not representative; ethical/privacy issues | Representative recruitment, informed consent, anonymisation, speaker-disjoint splits, no raw data in Git, documented limitations; James/Daniel | OPEN |
-| R-07 | Risk (Medium) | Schedule gap: historical Phase 2 presentation date (14 Dec 2026) has passed while Phase 2 is NOT STARTED | Pressure to skip design/evidence or invent deadlines | Treat 14 Dec 2026 as historical only; team approves realistic revised schedule at F0.9/P2.8; track honestly; All/Abubakari | OPEN |
+| R-07 | Risk (Medium) | Schedule gap: historical Phase 2 presentation date (14 Dec 2026) has passed while Phase 2 is NOT STARTED | Pressure to skip design/evidence or invent deadlines | Treat 14 Dec 2026 as historical only; foundation team agreement recorded 2026-12-28; revised Phase 2 schedule still to be approved at P2.8; track honestly; All/Abubakari | OPEN |
 | R-08 | Risk (Medium) | Limited member availability / scope creep | Delays, unfinished tasks, inconsistent quality | Phase gates, explicit task ownership, small branches, MVP scope, proactive blocker reporting; Abubakari coordinates | OPEN |
 | R-09 | Risk (Low) | Python/tooling drift (Python 3.13 also installed; future PySide6/pytest updates) | Environment mismatch or hidden breakage | Always use `.venv` Python 3.12.6; pinned requirements; re-verify upgrades; document changes; Abubakari | OPEN |
-| R-10 | Risk (Low) | Accidental tracking of IDE/venv/runtime data/models | Bloated or unclean repository | `.gitignore` in place; review staged files; team decision on `.idea/`; F0.10; Daniel/Abubakari | OPEN |
+| R-10 | Risk (Low) | Accidental tracking of IDE/venv/runtime data/models | Bloated or unclean repository | **Mitigated 2026-12-28:** `.gitignore` covers IDE/venv/cache/DB/log/dataset/model artifacts; `.idea/` untracked and verified absent from index; staged diff reviewed; continue checking before commits; Daniel/Abubakari | RESOLVED (monitor on future commits) |
+| R-11 | Risk (Medium) | Readability/documentation drift as speech, ML, GUI and automation code grows more complex | Future students/team members struggle to understand or safely modify critical logic | Mandatory standards in `CONTRIBUTING.md` §6 and `AGENTS.md`; WHY comments/docstrings; `ARCHITECTURE.md` §15 module guides; ADRs in `docs/decisions/`; review checklist; All (Daniel documentation lead) | OPEN |
 
 ---
 
@@ -708,17 +714,18 @@ Additional checks: `pip check` → "No broken requirements found."; `.\.venv\Scr
 
 | ID | Date | Decision | Rationale and alternatives considered | Status / approval | Owner |
 |---|---|---|---|---|---|
-| TD-001 | 2026-12-28 | Adopt approved package layout (`app/` domain packages, tiered `tests/`, `docs/`, `scripts/`, `data/` placeholders) | Matches required scalable structure and separates concerns; a flatter single-file layout was rejected for maintainability. Placeholder packages carry docstrings only. | Implemented; pending team review (F0.9) | Abubakari |
-| TD-002 | 2026-12-28 | Immutable `AppConfig` with env overrides (`SAUTIPC_DATA_DIR`, `SAUTIPC_LOG_LEVEL`); default Windows `%LOCALAPPDATA%\SautiPC`, fallback `~/.local/share/SautiPC` | Testable central config without adding `platformdirs`; local-first default; invalid log levels rejected early. | Implemented & tested; pending team review | Abubakari |
-| TD-003 | 2026-12-28 | SQLite via standard-library `sqlite3`: `Database.session`, foreign keys on, busy timeout 5 s, ordered migrations; migration 1 creates `preferences` only | No ORM dependency; transactional/idempotent initialisation; domain schema deliberately deferred to Phase 2 database design (P2.4) so later features are not pre-empted. | Implemented & tested; pending team review/Phase 2 schema design | Abubakari |
-| TD-004 | 2026-12-28 | Pin `PySide6==6.12.1` on Python 3.12.6 | Current available version at setup; verified offscreen tests and real Windows startup; pinning avoids unreviewed upgrades. Any upgrade requires re-verification. | Implemented & verified; pending team review | Daniel |
-| TD-005 | 2026-12-28 | Use `pytest==9.2.0` in `requirements-dev.txt`; `pytest.ini` with `pythonpath = .`; offscreen GUI test plus `--smoke-test` entry-point subprocess tests | Keeps runtime requirements clean; enables repeatable headless GUI checks and real startup verification without adding `pytest-qt`. | Implemented & verified; pending team review | Daniel |
-| TD-006 | 2026-12-28 | Logging via standard library under `sautipc` hierarchy; stderr console + rotating UTF-8 file (1 MiB × 3 backups) | Adequate local diagnostics without external logging dependency; dedicated logger avoids third-party noise and is cleanly reconfigurable in tests. | Implemented & tested; pending team review | Abubakari |
-| TD-007 | 2026-12-28 | Keep approved technology stack unchanged; install only foundation dependencies; TF-IDF + Logistic Regression/Linear SVM remain initial classifier candidates | Avoids large downloads/unrelated tools at foundation; ASR engine and ML specifics are evaluated in Phases 4–5 with compatibility notes. | Strategy approved in brief; phase-specific selections pending | All / Abubakari |
-| TD-008 | 2026-12-28 | Replace root PyCharm sample `main.py` with thin compatibility launcher calling `app.main.main` | Original file identified as auto-generated sample with no project behaviour; keeps `python main.py` working alongside `python -m app` without duplicating bootstrap logic. | Implemented; pending team review | Daniel |
-| TD-009 | 2026-12-28 | `.gitignore` excludes `.venv/`, `.idea/`, runtime DB/journal/log files, caches, and contents of `data/datasets`/`data/models` while keeping `.gitkeep` placeholders | Protects repository from local/large artifacts and keeps local runtime data outside Git. Pre-existing staged `.idea/` files are not modified; resolution tracked in F0.10. | Implemented; `.idea/` decision pending F0.10 | Abubakari |
-| TD-010 | 2026-12-28 | No default-branch rename or initial commit made during setup | Existing repository already had staged `.idea/` files and branch `master`; changing history/branch is a team decision, not an autonomous setup action. | Open decision (F0.10, B-02) | Abubakari / All |
+| TD-001 | 2026-12-28 | Adopt approved package layout (`app/` domain packages, tiered `tests/`, `docs/`, `scripts/`, `data/` placeholders) | Matches required scalable structure and separates concerns; a flatter single-file layout was rejected for maintainability. Placeholder packages carry docstrings only. | Accepted (team agreement 2026-12-28); implemented & tested; [ADR 0001](docs/decisions/0001-layered-foundation-and-entry-points.md) | Abubakari |
+| TD-002 | 2026-12-28 | Immutable `AppConfig` with env overrides (`SAUTIPC_DATA_DIR`, `SAUTIPC_LOG_LEVEL`); default Windows `%LOCALAPPDATA%\SautiPC`, fallback `~/.local/share/SautiPC` | Testable central config without adding `platformdirs`; local-first default; invalid log levels rejected early. | Accepted (team agreement 2026-12-28); implemented & tested; [ADR 0002](docs/decisions/0002-configuration-and-logging.md) | Abubakari |
+| TD-003 | 2026-12-28 | SQLite via standard-library `sqlite3`: `Database.session`, foreign keys on, busy timeout 5 s, ordered migrations; migration 1 creates `preferences` only | No ORM dependency; transactional/idempotent initialisation; domain schema deliberately deferred to Phase 2 database design (P2.4) so later features are not pre-empted. | Accepted (team agreement 2026-12-28); implemented & tested; domain schema remains Phase 2 P2.4; [ADR 0003](docs/decisions/0003-sqlite-connection-and-migrations.md) | Abubakari |
+| TD-004 | 2026-12-28 | Pin `PySide6==6.12.1` on Python 3.12.6 | Current available version at setup; verified offscreen tests and real Windows startup; pinning avoids unreviewed upgrades. Any upgrade requires re-verification. | Accepted (team agreement 2026-12-28); implemented & verified; [ADR 0004](docs/decisions/0004-pyside6-shell-and-startup-verification.md) | Daniel |
+| TD-005 | 2026-12-28 | Use `pytest==9.2.0` in `requirements-dev.txt`; `pytest.ini` with `pythonpath = .`; offscreen GUI test plus `--smoke-test` entry-point subprocess tests | Keeps runtime requirements clean; enables repeatable headless GUI checks and real startup verification without adding `pytest-qt`. | Accepted (team agreement 2026-12-28); implemented & verified; [ADR 0004](docs/decisions/0004-pyside6-shell-and-startup-verification.md) | Daniel |
+| TD-006 | 2026-12-28 | Logging via standard library under `sautipc` hierarchy; stderr console + rotating UTF-8 file (1 MiB × 3 backups) | Adequate local diagnostics without external logging dependency; dedicated logger avoids third-party noise and is cleanly reconfigurable in tests. | Accepted (team agreement 2026-12-28); implemented & tested; [ADR 0002](docs/decisions/0002-configuration-and-logging.md) | Abubakari |
+| TD-007 | 2026-12-28 | Keep approved technology stack unchanged; install only foundation dependencies; TF-IDF + Logistic Regression/Linear SVM remain initial classifier candidates | Avoids large downloads/unrelated tools at foundation; ASR engine and ML specifics are evaluated in Phases 4–5 with compatibility notes. | Accepted as approved stack baseline; phase-specific selections pending | All / Abubakari |
+| TD-008 | 2026-12-28 | Replace root PyCharm sample `main.py` with thin compatibility launcher calling `app.main.main` | Original file identified as auto-generated sample with no project behaviour; keeps `python main.py` working alongside `python -m app` without duplicating bootstrap logic. | Accepted (team agreement 2026-12-28); implemented; [ADR 0001](docs/decisions/0001-layered-foundation-and-entry-points.md) | Daniel |
+| TD-009 | 2026-12-28 | `.gitignore` excludes `.venv/`, `.idea/`, runtime DB/journal/log files, caches, and contents of `data/datasets`/`data/models` while keeping `.gitkeep` placeholders | Protects repository from local/large artifacts and keeps local runtime data outside Git. `.idea/` was untracked with `--cached` so local IDE files were preserved. | Accepted & applied (team agreement 2026-12-28); `.idea/` untracked, no forbidden paths tracked; [ADR 0005](docs/decisions/0005-repository-hygiene-and-branching.md) | Abubakari |
+| TD-010 | 2026-12-28 | Default branch is `main`; `.idea/` untracked while local files preserved; initial commit `551ad25` with message `chore: establish SautiPC project foundation` created after staged-diff review; follow-up standards/documentation commit on `main` | Clean, shareable starting history without machine-specific IDE files; satisfies F0.10 and avoids delaying progress for administrative approvals. | Accepted & implemented (2026-12-28); branch/commit/status verified; [ADR 0005](docs/decisions/0005-repository-hygiene-and-branching.md) | Abubakari / All |
 | TD-011 | 2026-12-28 | Push-to-talk is the initial interaction model; no always-listening | Limits accidental capture, privacy exposure and false triggers; aligns with safety requirements. | Approved design constraint; implementation pending | All |
+| TD-012 | 2026-12-28 | Adopt mandatory educational code-quality and documentation standards: readable Python, WHY comments/docstrings, 8-point module guides in `ARCHITECTURE.md` §15, ADRs in `docs/decisions/`, honest `PROJECT_PLAN.md` status updates, and required agent handoff summaries with actual test results | SautiPC is a collaborative educational project; team members must understand and review their own and adjacent components. Informal style guidance or documentation-only checklists were rejected as too easy to ignore; standards are embedded in `CONTRIBUTING.md`, `AGENTS.md`, module guides and ADRs and enforced through review. | Accepted & implemented (team agreement 2026-12-28); reviewed via F0.11 evidence | All (Daniel documentation lead; Abubakari review) |
 
 ### 13.2 Change history
 
@@ -731,38 +738,52 @@ Additional checks: `pip check` → "No broken requirements found."; `.\.venv\Scr
 | 2026-12-28 | Added SQLite `Database`, migration 1 `create_preferences`, `initialize_database` | DB foundation (F0.5) | Verified by unit/integration tests |
 | 2026-12-28 | Added PySide6 shell, styles, `app/main.py`, `app/__main__.py`, root launcher | Runnable foundation (F0.6) | Verified by tests + real smoke launch |
 | 2026-12-28 | Added `pytest.ini` and 24 tests; replaced sample root `main.py` with launcher | Test infrastructure + entry points (F0.6/F0.7) | Verified: 24 passed (3.16 s initial; 4.01 s final) |
-| 2026-12-28 | Added `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `AGENTS.md`, `PROJECT_PLAN.md` | Documentation baseline and single source of truth (F0.8) | Author check complete; team approval pending F0.9 |
-| — | No phase-level milestone has been approved as `COMPLETED` yet | Foundation approval pending | — |
+| 2026-12-28 | Added `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `AGENTS.md`, `PROJECT_PLAN.md` | Documentation baseline and single source of truth (F0.8) | Author check complete; accepted under team agreement 2026-12-28 |
+| 2026-12-28 | Team agreed to recommended foundation decisions and authorized finalization without waiting for individual administrative approvals | F0.9; recorded in Section 15; no administrative delay | Accepted |
+| 2026-12-28 | Set branch to `main`; untracked `.idea/` preserving local files; reviewed staged diff (42 files, no forbidden paths); created initial commit `551ad25` — `chore: establish SautiPC project foundation` | Clean Git baseline (F0.10); [ADR 0005](docs/decisions/0005-repository-hygiene-and-branching.md) | Verified: branch `main`, commit `551ad25`, clean post-commit status, 24 tests passed (2.82 s), real smoke exit 0 |
+| 2026-12-28 | Added mandatory code-quality/documentation standards, WHY comments/docstrings, `ARCHITECTURE.md` §15 module guides, ADR index + ADRs 0001–0005, updated README/AGENTS/CONTRIBUTING | Team-wide readability, teaching and ownership standards (F0.11); TD-012; ADRs 0001–0005 | Verified: `compileall` exit 0, 24 tests passed (3.06 s), `pip check` clean, real smoke exit 0 |
+| 2026-12-28 | Marked Phase 0 `COMPLETED` and F0.9–F0.11 complete; Phases 1–8 remain `NOT STARTED` | Foundation exit conditions evidenced; team agreement recorded in Section 15; milestone recorded in Section 14 | Completed |
 
 ---
 
 ## 14. Completed Milestones
 
-**No phase milestone has been formally marked `COMPLETED` yet.** Phase-level completion requires team approval (Section 15). The following table records completed foundation work evidence and the preserved historical milestone accurately.
+**Phase 0 — Foundation Setup is formally `COMPLETED` (2026-12-28).** Phases 1–8 remain `NOT STARTED`.
 
 | Milestone | Date | Evidence | Status |
 |---|---|---|---|
-| Workspace and environment baseline inspection | 2026-12-28 | Section 11.3 (F0.1); Section 13.2 | Completed foundation work item |
-| Foundation implementation and automated verification | 2026-12-28 | 24 tests passed (3.16 s initial; 4.01 s final); `compileall` exit 0; `pip check` clean; real Windows `--smoke-test` exit 0; DB/log created; 8 F0 tasks evidenced | Technical implementation/verification complete; **formal foundation approval pending (F0.9)** |
-| Foundation Setup phase completion | Pending team review | Needs F0.9 approval record and F0.10 clean initial commit | Not yet a completed milestone |
-| Phase 2 presentation milestone | **2026-12-14 (historical)** | Pre-existing schedule reference; preserved as historical information | Historical record only — date has passed as of 2026-12-28; Phase 2 is `NOT STARTED`; not a future deadline; completion unconfirmed; team to agree revised schedule (R-07) |
+| Workspace and environment baseline inspection | 2026-12-28 | Section 11.3 (F0.1); Section 13.2 | COMPLETED foundation work item |
+| Foundation implementation and automated verification | 2026-12-28 | 24 tests passed across initial/final runs; `compileall` exit 0; `pip check` clean; real Windows `--smoke-test` exit 0; DB/log created; F0.1–F0.8 evidenced | COMPLETED |
+| Foundation Setup phase completion | 2026-12-28 | F0.9 team agreement recorded (Section 15); F0.10 branch `main`, `.idea/` untracked with local files preserved, staged diff reviewed, initial commit `551ad25` — `chore: establish SautiPC project foundation`; F0.11 standards/module guides/ADRs; final verification: `compileall` exit 0, 24 passed (3.06 s), `pip check` clean, real smoke exit 0 | **COMPLETED** |
+| Team code-quality/documentation standards baseline | 2026-12-28 | `CONTRIBUTING.md` §6, `AGENTS.md`, `ARCHITECTURE.md` §15 module guides, `docs/decisions/README.md` + ADRs 0001–0005, README updated; WHY comments/docstrings in foundation code | COMPLETED (part of F0.11) |
+| Phase 2 presentation milestone | **2026-12-14 (historical)** | Pre-existing schedule reference; preserved as historical information | Historical record only — date has passed as of 2026-12-28; Phase 2 is `NOT STARTED`; not a future deadline; completion unconfirmed; team to agree revised schedule at P2.8 (R-07) |
 
 ---
 
-## 15. Foundation Approval Record
+## 15. Foundation Approval and Decision Record
 
-Foundation Setup remains `IN PROGRESS` until each member has reviewed the foundation and this record is completed. Do not sign on another member's behalf. Record the review date and any conditions.
+**Recorded team agreement (2026-12-28):** The team agreed to proceed with the recommended foundation decisions and authorized finalization without waiting for individual administrative approvals. This record reflects that team decision; no handwritten signature was forged. Members may add a personal confirmation later without changing the accepted decisions.
 
-| Member | Role | Review confirmed (tests, smoke launch, docs, decisions) | Signature / date | Conditions or requested changes |
-|---|---|---|---|---|
-| Abubakari Sued | Technical Lead and Core System Engineer | ☐ | | |
-| James Mwanjotile | Machine Learning and Data Engineering | ☐ | | |
-| Daniel Emmanuel | Application Engineering and Testing | ☐ | | |
+| Member | Role | Agreement recorded | Personal confirmation (optional) |
+|---|---|---|---|
+| Abubakari Sued | Technical Lead and Core System Engineer | Team agreement 2026-12-28: proceed with recommended foundation decisions and finalize foundation | |
+| James Mwanjotile | Machine Learning and Data Engineering | Team agreement 2026-12-28: proceed with recommended foundation decisions and finalize foundation | |
+| Daniel Emmanuel | Application Engineering and Testing | Team agreement 2026-12-28: proceed with recommended foundation decisions and finalize foundation | |
+
+**Foundation decisions accepted (team agreement 2026-12-28):**
+
+- Layered package structure, thin entry points, the GUI/validator/automation safety boundary, and push-to-talk as the initial interaction model (TD-001, TD-008, TD-011; ADR 0001).
+- Local configuration defaults/env overrides and standard-library rotating logging (TD-002, TD-006; ADR 0002).
+- Standard-library SQLite connection/session/migration foundation; domain schema deferred to Phase 2 (TD-003; ADR 0003).
+- Pinned `PySide6==6.12.1`, `pytest==9.2.0`, offscreen GUI tests and `--smoke-test` (TD-004, TD-005; ADR 0004).
+- Mandatory educational code-quality/documentation standards, module guides and ADRs (TD-012).
+- Repository hygiene and `main` branch baseline (TD-009, TD-010; ADR 0005).
 
 **Git baseline decision (F0.10):**
 
-- Track `.idea/`? ☐ Yes ☐ No (recommended: No — `.gitignore` already ignores it)
-- Default branch: ☐ `main` ☐ `master`
-- Initial commit reference: ____________________
+- Track `.idea/`? **No** — removed from Git index with `git rm -r --cached -f .idea`; all six local IDE files remain on disk.
+- Default branch: **`main`**.
+- Initial commit: **`551ad25`** — `chore: establish SautiPC project foundation` (42 files reviewed; no `.idea/`, `.venv/`, caches, databases, logs, datasets or models staged).
+- Follow-up commit: standards/documentation update on `main` (code-quality standards, module guides, ADRs, plan closure).
 
-**Foundation status after approval:** ☐ Change Phase 0 and F0.9/F0.10 to `COMPLETED`; record milestone and begin Phase 1 only after approval.
+**Foundation status:** **COMPLETED** on 2026-12-28 (F0.1–F0.11). Phase 1 — Requirements and Literature Review remains **NOT STARTED**.

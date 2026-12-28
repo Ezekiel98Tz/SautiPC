@@ -4,7 +4,7 @@
 
 SautiPC is a Windows desktop application that lets users control selected computer functions through spoken commands in **English, Swahili and selected mixed-language expressions**. The system captures microphone input, converts speech to text, preprocesses the text, classifies the intended command with NLP and machine learning, validates it against an approved command allowlist, executes only the corresponding Windows operation, and reports the result back to the user. Users will also be able to add alternative command phrases so the system adapts over time. Processing is intended to remain local where practical.
 
-> **Current status:** Foundation Setup is **IN PROGRESS** — implementation and automated verification are complete, but team review and approval are still pending. This repository does **not** yet capture audio, recognise speech, classify intents, learn new phrases, or execute desktop commands. See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the authoritative roadmap and status.
+> **Current status:** **Phase 0 — Foundation Setup is COMPLETED** on the `main` branch (initial commit `551ad25`), with team-agreed foundation decisions recorded. **Phases 1–8 are NOT STARTED.** This repository does **not** yet capture audio, recognise speech, classify intents, learn new phrases, or execute desktop commands. See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the authoritative roadmap and status.
 
 ## Project objectives
 
@@ -31,7 +31,7 @@ The approved proposed stack is listed below. Only the foundation dependencies ar
 | Windows automation | pywinauto and subprocess | Not implemented; planned for Phases 3 and 7 |
 | Data analysis | pandas and Matplotlib | Not installed; planned for evaluation phases |
 | Testing | pytest | **Installed**: `pytest==9.2.0` |
-| Version control | Git | Git repository initialised; no commits yet |
+| Version control | Git | Repository on `main`; initial foundation commit `551ad25` plus standards/documentation follow-up |
 
 ## Installation
 
@@ -101,13 +101,15 @@ The database starts at schema version 1, which creates `schema_migrations` and a
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-Verbose run with test names:
+Verbose run with test names and supporting checks:
 
 ```powershell
+.\.venv\Scripts\python.exe -m compileall -q app tests main.py
 .\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m pip check
 ```
 
-Current verified result (2026-12-28): **24 passed** (3.16 s initial run; 4.01 s final verification run). The suite covers configuration, logging, SQLite connections and transactions, idempotent database initialisation/migration, the PySide6 main window in offscreen mode, and subprocess smoke launches of all three entry points (`python -m app`, `python -m app.main`, `python main.py`). Automated GUI tests use Qt's `offscreen` platform, so they do not open visible windows. The default suite does not download models or require network access.
+Current verified result (2026-12-28): **24 passed** (final standards/documentation verification run: 3.06 s; all verification runs passed, none skipped). The suite covers configuration, logging, SQLite connections and transactions, idempotent database initialisation/migration, the PySide6 main window in offscreen mode, and subprocess smoke launches of all three entry points (`python -m app`, `python -m app.main`, `python main.py`). Automated GUI tests use Qt's `offscreen` platform, so they do not open visible windows. The default suite does not download models or require network access.
 
 ## Project structure
 
@@ -147,7 +149,7 @@ SautiPc/
 ├── docs/
 │   ├── research/             # Literature review and requirements evidence
 │   ├── diagrams/             # Architecture and data-flow diagrams
-│   ├── decisions/            # ADRs and technical decision records
+│   ├── decisions/            # ADRs (0001–0005) and decision-record guide
 │   └── reports/              # Evaluation, test and phase reports
 └── scripts/                  # Reproducible evaluation/training/utility scripts
 ```
@@ -156,7 +158,7 @@ SautiPc/
 
 | Phase | Status |
 |---|---|
-| Phase 0 — Foundation Setup | **IN PROGRESS** (implementation verified; awaiting team review/approval and Git baseline decision) |
+| Phase 0 — Foundation Setup | **COMPLETED** (foundation committed on `main`; 24 tests and real Windows smoke launch verified) |
 | Phase 1 — Requirements and Literature Review | **NOT STARTED** |
 | Phase 2 — System Architecture and Design | **NOT STARTED** |
 | Phase 3 — Simulation and Proof of Concept | **NOT STARTED** |
@@ -172,12 +174,14 @@ Implemented in this foundation:
 - SQLite connection/session management, versioned migrations and idempotent initialisation (`app/database/`).
 - PySide6 shell window showing live runtime facts (`app/gui/`).
 - Entry point, dependency manifests, pytest configuration, initial tests and documentation.
+- Mandatory team coding/documentation standards, module teaching guides, ADRs and a clean Git baseline on `main` (`.idea/` and runtime artifacts are untracked).
 
 Deliberately **not** implemented yet: microphone capture, ASR, NLP/ML classification, adaptive learning, Windows automation, and the full application GUI.
 
 ## Documentation
 
 - [PROJECT_PLAN.md](PROJECT_PLAN.md) — single source of truth: requirements, phases, ownership, dependencies, acceptance criteria, progress, risks and decisions.
-- [ARCHITECTURE.md](ARCHITECTURE.md) — implemented composition, proposed components, data flows, safety boundary and proposed interfaces.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Git workflow, branches, commits, coding and testing expectations, documentation updates.
-- [AGENTS.md](AGENTS.md) — mandatory operating rules for coding agents working in this repository.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — implemented composition, proposed components, data flows, safety boundary, proposed interfaces and Section 15 module teaching guides.
+- [docs/decisions/README.md](docs/decisions/README.md) — ADR guide and index of accepted foundation decisions.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Git workflow, branches, commits, mandatory coding/documentation standards, testing expectations and documentation updates.
+- [AGENTS.md](AGENTS.md) — mandatory operating and code-quality rules for coding agents working in this repository.

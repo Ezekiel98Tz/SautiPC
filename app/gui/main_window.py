@@ -153,6 +153,8 @@ class MainWindow(QMainWindow):
         heading = QLabel("Runtime environment")
         heading.setObjectName("sectionTitle")
 
+        # Display real bootstrap values instead of placeholder text so the
+        # foundation shell also works as a quick diagnostics view.
         facts = QGridLayout()
         facts.setHorizontalSpacing(24)
         facts.setVerticalSpacing(6)
@@ -203,6 +205,8 @@ class MainWindow(QMainWindow):
         value_object_name: str,
         detail_object_name: str,
     ) -> None:
+        """Add one title, value and detail column to the runtime facts grid."""
+
         title_label = QLabel(title)
         title_label.setObjectName("cardLabel")
 
@@ -253,6 +257,8 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _build_step_chip(number: str, label: str) -> QFrame:
+        """Build a non-interactive chip describing one planned pipeline step."""
+
         chip = QFrame()
         chip.setObjectName("stepChip")
 

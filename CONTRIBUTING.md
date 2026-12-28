@@ -30,49 +30,113 @@ If `.venv` already exists, skip the creation step. Confirm the environment is he
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-## 3. Git workflow
+## 3. Git and pull-request workflow
 
-The default branch is **`main`**. Local IDE configuration (`.idea/`) and runtime/environment artifacts are not tracked; see [ADR 0005](docs/decisions/0005-repository-hygiene-and-branching.md).
+The default branch is **`main`**. `main` holds stable, reviewed project code. Local IDE configuration (`.idea/`) and runtime/environment artifacts are not tracked; see [ADR 0005](docs/decisions/0005-repository-hygiene-and-branching.md) and [ADR 0006](docs/decisions/0006-github-collaboration-workflow.md).
 
-Recommended flow:
+**Team rule:** do not push directly to `main`, force-push `main`, or delete `main`. Every change — feature, fix, documentation, test or experiment — reaches `main` through a reviewed pull request (PR) from a short-lived task branch. This protects stable code and gives every member practice in reviewing and explaining engineering work.
 
-1. Pick an unstarted task from `PROJECT_PLAN.md`; confirm the primary owner and move status to `IN PROGRESS` with the date.
-2. Create a short-lived branch from the up-to-date default branch.
-3. Implement only that task, with tests and the required documentation updates.
-4. Run the relevant tests and the full suite locally.
-5. Open a pull request / merge request describing the task ID, what changed, how it was tested and any limitations. Link the task ID.
-6. At least one other member reviews. The reviewer checks correctness, readability for learners, WHY-comments/docstrings, architecture boundaries, tests, safety implications, module guides/ADRs and status honesty.
-7. Merge after approval; update `PROJECT_PLAN.md` status only if the acceptance criteria are met. Mark phase-level completion only after team review.
-8. Delete the merged feature branch.
+### 3.1 Starting a task branch
+
+1. Pick an unstarted task from `PROJECT_PLAN.md`; confirm the primary owner, supporting members and scope. Move the task to `IN PROGRESS` only when active work begins.
+2. Start from an up-to-date `main` and create a branch using the types in Section 4:
+
+   ```powershell
+   git switch main
+   git pull --ff-only origin main
+   git switch -c feature/phase-1-requirements
+   ```
+
+   Replace the example branch name with the actual task branch. Never commit task work directly on `main`.
+
+### 3.2 Pull-request workflow
+
+1. **Pull the latest `main`** — `git switch main`, then `git pull --ff-only origin main`.
+2. **Create a task-specific branch** from `main` using `feature/`, `fix/`, `docs/` or `test/` (Section 4).
+3. **Implement only the assigned task** — keep the branch focused; do not mix unrelated refactoring or future-phase work.
+4. **Run relevant tests** (and the full suite when practical), plus the startup smoke test when startup, GUI, configuration or database code changes. Record exact commands and actual results; never report unrun tests as passed.
+5. **Update documentation and `PROJECT_PLAN.md`** honestly: task status/evidence, module guides/ADRs/README when affected. Mark `COMPLETED` only when acceptance criteria are evidenced.
+6. **Commit using meaningful messages** following Section 5. Keep commits focused and explain the reasoning/decisions in the body.
+7. **Push the task branch** (`git push -u origin <branch-name>`). Do not push task commits directly to `main`.
+8. **Open a pull request against `main`** using the repository [PR template](.github/PULL_REQUEST_TEMPLATE.md). Complete the summary, related task/phase, implementation details, tests performed, documentation updated and screenshots where relevant. Link the issue/task.
+9. **Request review** from at least one teammate other than yourself (see Section 3.4). Reviewers use the checklist in the PR template; authors must not approve or merge their own PR.
+10. **Resolve feedback and merge after approval** — push follow-up commits to the same branch, re-run tests, answer/resolve review conversations and request re-review when needed. Merge only when the PR is approved, required checks are green, the branch is up to date and documentation is honest. Delete the merged branch and update local `main`.
+
+### 3.3 Keeping a task branch synchronized with `main`
+
+Fetch regularly and synchronize before requesting final review, especially when `main` has moved:
+
+```powershell
+git fetch origin
+git switch feature/phase-1-requirements
+```
+
+**Safe default for a branch that is already pushed or under review — merge `origin/main` into it:**
+
+```powershell
+git merge origin/main
+# Resolve conflicts if any, run tests, then commit the merge if Git did not.
+git push
+```
+
+**Rebase only a local branch that has not been shared or pushed yet:**
+
+```powershell
+git rebase origin/main
+# Resolve conflicts, run tests, and use `git rebase --continue` if needed.
+```
+
+A rebase rewrites commit history. If the branch has already been pushed or someone else is working from it, do **not** rebase and force-push it; merge `origin/main` and push normally instead. Never force-push `main` or any shared branch. After synchronizing, rerun tests and update the PR description if results changed.
+
+### 3.4 Team review responsibilities
+
+| Member | Primary review focus | Contributions and review expectations |
+|---|---|---|
+| **Abubakari Sued** | Technical Lead: architecture, integration, core boundaries, validation/automation safety and final technical approval | Coordinates technical decisions, reviews architecture and integration, and helps resolve blockers. He is not the only reviewer or the only person expected to understand the code. |
+| **James Mwanjotile** | ML and data: datasets, preprocessing, features, classifier, evaluation and adaptive-learning logic | Contributes ML/data work and reviews related PRs for correctness, reproducibility, metrics and limitations. |
+| **Daniel Emmanuel** | GUI, application functionality, database/repositories, testing and user feedback | Contributes application/testing work and reviews related PRs for usability, persistence, test coverage and defect risk. |
+
+Review is a shared learning responsibility:
+
+- Every PR needs **at least one approval from a teammate other than the author**. Authors cannot approve their own work.
+- Choose the reviewer with the most relevant focus above, but **all members are encouraged and expected to review changes outside their main area** and learn enough to explain what they approve.
+- Safety-critical changes (allowlist, validation, confirmation, automation, adaptive updates, migrations) should receive extra scrutiny — ideally two reviewers when available. Abubakari provides final technical approval for architecture/integration, but does not replace review by the other members.
+- Reviewers check correctness, readability for students, WHY comments/docstrings, module boundaries, tests and their actual results, safety rules, documentation/module guides/ADRs, `PROJECT_PLAN.md` honesty and absence of secrets/large files.
+- If something is unclear, ask the author to explain or simplify it rather than rubber-stamping. Small, focused PRs make review easier for everyone.
+
+### 3.5 Main branch protection on GitHub
+
+`main` is intended to be protected in GitHub repository settings. These settings require repository-owner/admin access, so the team must enable or verify them in the GitHub UI (Settings → Rules → Rulesets, or Settings → Branches):
+
+| Setting for `main` | Required value |
+|---|---|
+| Require a pull request before merging | On |
+| Required approvals | At least **1** |
+| Block force pushes | On |
+| Restrict deletions | On |
+
+Recommended additions: dismiss stale approvals when new commits are pushed, require review conversations to be resolved, and keep the bypass list empty (or limited to the repository owner for documented emergencies only so it is not used as a shortcut). These settings enforce the workflow technically; do not rely only on convention.
 
 General Git hygiene:
 
-- Never commit `.venv/`, `.idea/`, `.vscode/`, `__pycache__/`, `.pytest_cache/`, runtime databases/logs, secrets, raw audio recordings or large model files. `.gitignore` already covers the common cases.
-- Pull/rebase before starting and before opening a pull request; resolve conflicts locally and rerun tests.
+- Never commit `.venv/`, `.idea/`, `.vscode/`, `__pycache__/`, `.pytest_cache/`, runtime databases/logs, secrets, raw audio recordings or large model/dataset files. `.gitignore` covers the common cases.
 - Keep commits focused and reviewable. Do not mix refactoring with unrelated feature work.
-- Do not force-push shared branches or rewrite other members' work.
+- Do not force-push shared branches, rewrite other members' work or delete branches with unmerged work.
 - Do not commit generated test artifacts or local environment paths.
 
 ## 4. Branch naming conventions
 
-Use lowercase kebab-case with a type and, where applicable, phase/task ID:
+Use lowercase kebab-case with one of the approved branch types:
 
-```text
-feature/p5-intent-classifier
-feature/p7-push-to-talk-ui
-fix/p7-allowlist-validation
-test/p5-evaluation-metrics
-docs/p1-literature-review
-research/p4-swahili-wer
-chore/f0-foundation-docs
-```
+| Branch type | Use for | Example |
+|---|---|---|
+| `feature/<task-name>` | New features and implementation tasks | `feature/phase-1-requirements`, `feature/intent-classifier` |
+| `fix/<task-name>` | Bug or safety/regression fixes | `fix/allowlist-validation` |
+| `docs/<task-name>` | Documentation-only changes | `docs/architecture-update` |
+| `test/<task-name>` | Testing-only changes and evaluation harnesses | `test/intent-classifier-evaluation` |
 
-- `feature/` — new functionality.
-- `fix/` — bug, safety or regression fix.
-- `test/` — test-only additions or evaluation harnesses.
-- `docs/` — documentation and reports.
-- `research/` — experiments/evaluation that do not change runtime behaviour.
-- `chore/` — setup, tooling or maintenance.
+- `main` is reserved for stable, reviewed code and is never used as a task branch.
+- Branch from up-to-date `main`, keep one task/PR per branch, and delete the branch after merge.
 
 ## 5. Commit conventions
 
@@ -89,11 +153,12 @@ feat(speech): add configurable ASR adapter
 fix(automation): reject unapproved command identifiers
 test(ml): add classifier confidence threshold tests
 docs(plan): record Phase 3 verification evidence
+docs(workflow): establish GitHub collaboration workflow
 chore(setup): pin foundation dependencies
 ```
 
 - Types: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `research`.
-- Scopes: module or phase, such as `core`, `database`, `gui`, `audio`, `speech`, `nlp`, `ml`, `automation`, `adaptive`, `plan`, `setup`, `p5`.
+- Scopes: module or phase, such as `core`, `database`, `gui`, `audio`, `speech`, `nlp`, `ml`, `automation`, `adaptive`, `workflow`, `plan`, `setup`, `p5`.
 - Keep the summary short (about 72 characters or fewer), lowercase after the colon unless a proper noun, no trailing period.
 - Use the body to explain **why**, important design decisions, trade-offs and test evidence. Mention the task ID (e.g. `Refs: P5.4`).
 - One logical change per commit.
@@ -241,15 +306,11 @@ When you complete or change work:
 
 ## 10. How to contribute as a team member
 
-A practical task cycle:
+The full task and PR procedure is in Section 3.2. In short:
 
-1. **Choose/confirm a task** from `PROJECT_PLAN.md`; agree primary owner and supporting member(s).
-2. **Read** `ARCHITECTURE.md`, the task acceptance criteria and related decisions before coding.
-3. **Branch** using the naming convention. Move the task to `IN PROGRESS` when active work begins.
-4. **Implement** within the correct module boundary with tests, docstrings and logging/config updates as needed.
-5. **Verify** with focused tests, then the full test suite and a real smoke run if startup/GUI/DB changed.
-6. **Document** evidence and update `PROJECT_PLAN.md`; add reports/ADRs where applicable.
-7. **Review**: ask another member to review the diff, tests and safety implications; address comments before merge.
-8. **Merge and close** the task only when acceptance criteria are evidenced. Support the next dependent task.
-
-If you are blocked, record the blocker, what you tried and what decision or resource is needed. Ask for help early; a blocker shared on time is cheaper than a missed dependency.
+- **Contribute practically in every task:** coding, tests, review, documentation and learning are shared responsibilities; documentation-only or theory-only roles are not acceptable.
+- **Own your task:** confirm the primary owner and supporting members from `PROJECT_PLAN.md`, understand the acceptance criteria, and keep the change within scope.
+- **Work through branches and pull requests:** never push directly to `main`; use the branch types in Section 4 and complete the PR template honestly.
+- **Review others regularly:** use the checklist in Section 3.4 and the PR template, including areas outside your main assignment. Ask questions when something is unclear.
+- **Keep learning visible:** explain important decisions in comments, docstrings, ADRs, PR descriptions and review discussions so every member can understand the codebase.
+- **Report blockers early:** record the blocker, what you tried and what decision or resource is needed in `PROJECT_PLAN.md`; a blocker shared on time is cheaper than a missed dependency.

@@ -40,6 +40,7 @@ Then inspect the current working tree (`git status`, relevant files, tests) and 
 - **Do not install unrelated tools/packages.** Avoid adding dependencies; prefer the standard library and existing dependencies. If a new dependency is genuinely required, confirm it fits the approved stack/phase, pin it in `requirements*.txt`, document the reason in an ADR and `PROJECT_PLAN.md`, and update `README.md` if setup changes.
 - **Do not download large pretrained models, datasets or other large assets** without explicit approval. Never commit model weights, datasets, raw audio, `.venv/`, `.idea/`, runtime databases, logs or secrets.
 - Use PowerShell-compatible commands; keep paths relative to the repository where possible. The default Git branch is `main`; `.idea/` is intentionally untracked.
+- **Git collaboration:** follow `CONTRIBUTING.md` Sections 3–4 and [ADR 0006](docs/decisions/0006-github-collaboration-workflow.md). `main` is stable and reviewed: never push or commit task work directly to `main`, never force-push or delete `main`, and never rewrite shared history. When the user asks you to commit or push, create/use a short-lived `feature/`, `fix/`, `docs/` or `test/` branch from up-to-date `main`, push the task branch, and prepare/open a PR against `main` when tooling is available. Do not merge a PR without the required teammate approval. Synchronize pushed branches by merging `origin/main`, not by force-pushing.
 
 ## 4. Mandatory code quality and teaching standards
 
@@ -156,7 +157,7 @@ If a requested task appears to conflict with these rules, stop and report the co
 
 ## 8. Workflow and `PROJECT_PLAN.md` updates
 
-1. Keep the diff scoped to the requested task; check `git status`/diff for accidental files or unrelated edits. Do not commit unless the user asks or the task explicitly requires it.
+1. Keep the diff scoped to the requested task; check `git status`/diff for accidental files or unrelated edits. Do not commit unless the user asks or the task explicitly requires it. When committing is requested, do it on an approved task branch (never directly on `main`) and follow the PR workflow in `CONTRIBUTING.md` Section 3.
 2. Run tests and capture real results; fix failures before declaring success.
 3. **Update `PROJECT_PLAN.md` honestly** after work is verified and approved through the normal team process:
    - update task status using only `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `COMPLETED`;
@@ -179,6 +180,7 @@ Every agent handoff must report:
 4. **Tests and checks actually run**, with exact commands and observed results — never invented or assumed results. Mention manual checks, skipped tests and failures honestly.
 5. **`PROJECT_PLAN.md` status changes made**, confirming no incomplete work was marked `COMPLETED`.
 6. **Remaining tasks, blockers or decisions needed** and anything not verified.
+7. **Git branch/commit/PR status** (including that no direct push to `main` occurred) and any GitHub settings that still require manual configuration.
 
 Keep the report clear and concise enough for all three team members to understand.
 

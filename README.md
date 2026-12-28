@@ -115,6 +115,11 @@ Current verified result (2026-12-28): **24 passed** (final standards/documentati
 
 ```text
 SautiPc/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.md
+│   │   └── feature_request.md
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── AGENTS.md                 # Instructions for future coding agents
 ├── ARCHITECTURE.md           # Implemented and proposed architecture
 ├── CONTRIBUTING.md           # Team workflow, standards and review rules
@@ -149,7 +154,7 @@ SautiPc/
 ├── docs/
 │   ├── research/             # Literature review and requirements evidence
 │   ├── diagrams/             # Architecture and data-flow diagrams
-│   ├── decisions/            # ADRs (0001–0005) and decision-record guide
+│   ├── decisions/            # ADRs (0001–0006) and decision-record guide
 │   └── reports/              # Evaluation, test and phase reports
 └── scripts/                  # Reproducible evaluation/training/utility scripts
 ```
@@ -178,10 +183,14 @@ Implemented in this foundation:
 
 Deliberately **not** implemented yet: microphone capture, ASR, NLP/ML classification, adaptive learning, Windows automation, and the full application GUI.
 
+## Contributing
+
+All work happens on task branches and reaches `main` through reviewed pull requests; direct pushes to `main` are not allowed. See [CONTRIBUTING.md](CONTRIBUTING.md) for branch types, the pull-request workflow, review responsibilities, coding and testing standards, and main-branch protection expectations. Pull-request and issue templates are in [`.github/`](.github/).
+
 ## Documentation
 
 - [PROJECT_PLAN.md](PROJECT_PLAN.md) — single source of truth: requirements, phases, ownership, dependencies, acceptance criteria, progress, risks and decisions.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — implemented composition, proposed components, data flows, safety boundary, proposed interfaces and Section 15 module teaching guides.
-- [docs/decisions/README.md](docs/decisions/README.md) — ADR guide and index of accepted foundation decisions.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Git workflow, branches, commits, mandatory coding/documentation standards, testing expectations and documentation updates.
+- [docs/decisions/README.md](docs/decisions/README.md) — ADR guide and index of accepted foundation and workflow decisions.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — branching and pull-request workflow, review responsibilities, commit conventions, mandatory coding/documentation standards, testing expectations and documentation updates.
 - [AGENTS.md](AGENTS.md) — mandatory operating and code-quality rules for coding agents working in this repository.
